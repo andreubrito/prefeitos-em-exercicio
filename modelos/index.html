@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>{{NOME}}</title>
+<meta name="description" content="{{DESCRICAO}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+{{ROBOS}}
+<link rel="stylesheet" href="pagina/estilo.css">
+<script type="application/ld+json">{{JSONLD}}</script>
+</head>
+<body>
+<a class="pular" href="#buscar">Ir para a busca</a>
+<p class="teste" id="teste">{{AVISO}}</p>
+<header class="topo"><div class="larg">
+  <a class="marca" href="#inicio">{{NOME}}</a>
+  <nav aria-label="Partes da página"><a href="#cidades">Cidades</a><a href="#baixar">Baixar</a><a href="#metodo">Método</a><a href="#erro">Apontar erro</a></nav>
+</div></header>
+
+<main id="inicio">
+<section class="larg abre">
+  <div>
+    <h1>Quem é o prefeito hoje em cada cidade do Brasil</h1>
+    <p class="linha">O resultado da eleição diz quem venceu em 2024. Esta base diz quem está no cargo agora, com partido, fonte e data. Retrato de {{RETRATO}}.</p>
+    <div class="busca" id="buscar">
+      <label for="cidade">Cidade ou nome do prefeito</label>
+      <input id="cidade" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Juazeiro do Norte" role="combobox" aria-expanded="false" aria-controls="achados" aria-autocomplete="list">
+      <ul id="achados" role="listbox" aria-label="Cidades encontradas" hidden></ul>
+    </div>
+    <dl class="numeros">
+      <div><dt>cidades confirmadas, de {{MUNICIPIOS}}</dt><dd>{{CONFIRMADOS}}</dd></div>
+      <div><dt>em que o prefeito já não é o eleito em outubro de 2024</dt><dd>{{FORA}}</dd></div>
+      <div><dt>a confirmar, sem nome na base</dt><dd>{{A_CONFIRMAR}}</dd></div>
+    </dl>
+  </div>
+  <article class="ficha" id="ficha" aria-live="polite"><p class="espera">Carregando a base…</p></article>
+</section>
+
+<section class="larg" id="cidades">
+  <h2>Todas as cidades</h2>
+  <form class="filtros" id="filtros">
+    <label>Estado<select id="f-uf"><option value="">Todos</option></select></label>
+    <label>Situação<select id="f-sit"><option value="">Todas</option><option value="mudou">Já não é o eleito em 2024</option></select></label>
+    <label>Partido<select id="f-part"><option value="">Todos</option></select></label>
+    <label>Prova do partido<select id="f-prova"><option value="">Todas</option></select></label>
+    <label>Grau de prova<select id="f-grau"><option value="">Todos</option><option>A</option><option>B</option><option>C</option></select></label>
+    <button type="reset" id="limpar">Limpar</button>
+  </form>
+  <div class="acima"><p id="conta" role="status"></p><button type="button" id="csv">Baixar esta lista em CSV</button></div>
+  <div class="tabela"><table id="tabela">
+    <thead><tr><th scope="col"><button type="button" data-o="municipio">Cidade</button></th><th scope="col"><button type="button" data-o="prefeito">Prefeito</button></th><th scope="col"><button type="button" data-o="situacao">Situação</button></th><th scope="col"><button type="button" data-o="partido">Partido</button></th><th scope="col"><button type="button" data-o="grau">Prova</button></th><th scope="col"><button type="button" data-o="conferido">Conferido em</button></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="paginas"><button type="button" id="antes">Anteriores</button><span id="pagina"></span><button type="button" id="depois">Próximas</button></div>
+</section>
+
+<section class="larg duas">
+  <div>
+    <h2>Onde o prefeito mudou desde a eleição</h2>
+    <p class="nota">Cidades em que quem governa não é quem venceu em outubro de 2024: vice que assumiu, interino ou eleito em nova eleição. Clique no estado para ver a lista.</p>
+    <div class="barras" id="mudou"></div>
+  </div>
+  <div>
+    <h2>De onde vem o partido</h2>
+    <p class="nota">Nenhum órgão publica a filiação atual dos prefeitos. Por isso, cada sigla diz de onde veio. Em {{PCT_ELEICAO}} das cidades só se conhece a sigla da eleição, que pode ter mudado.</p>
+    <div class="barras larga" id="provas"></div>
+    <h2 class="mais">Prefeitos por partido</h2>
+    <p class="nota">A parte cheia tem prova de filiação: notícia, ato ou registro do TSE. A clara só tem a sigla da eleição. Clique no partido para ver a lista.</p>
+    <div class="barras" id="partidos"></div>
+  </div>
+</section>
+
+<section class="larg" id="baixar">
+  <h2>Baixar a base inteira</h2>
+  <p class="nota">Edição {{EDICAO}}, com 23 colunas. O endereço de cada arquivo não muda e traz sempre a última edição.</p>
+  <ul class="arquivos">
+    <li><a href="dados/atual/prefeitos.xlsx" download="prefeitos.xlsx"><b>Excel</b><span>Para abrir e filtrar</span><i>{{TAM_XLSX}}</i></a></li>
+    <li><a href="dados/atual/prefeitos.csv" download="prefeitos.csv"><b>CSV</b><span>Para R, Python e qualquer programa</span><i>{{TAM_CSV}}</i></a></li>
+    <li><a href="dados/atual/prefeitos.parquet" download="prefeitos.parquet"><b>Parquet</b><span>Para bases grandes e consultas rápidas</span><i>{{TAM_PARQUET}}</i></a></li>
+  </ul>
+  <div class="codigos">
+    <figure><figcaption>R <button type="button" class="copiar">Copiar</button></figcaption><pre>library(readr)
+prefeitos &lt;- read_csv(
+  "{{PAGINA}}/dados/atual/prefeitos.csv",
+  col_types = cols(ibge = "c", desde = "c", partido_data = "c")
+)</pre></figure>
+    <figure><figcaption>Python <button type="button" class="copiar">Copiar</button></figcaption><pre>import pandas as pd
+prefeitos = pd.read_csv(
+    "{{PAGINA}}/dados/atual/prefeitos.csv",
+    dtype={"ibge": str},
+)</pre></figure>
+  </div>
+  <p class="nota">As edições anteriores, o dicionário das colunas e a lista do que mudou a cada mês ficam no <a href="{{REPOSITORIO}}">repositório</a>.</p>
+</section>
+
+<section class="larg" id="metodo">
+  <h2>Como cada nome é confirmado</h2>
+  <div class="duas">
+    <div>
+      <p>Todo mês, a base cruza os diários oficiais, dois cadastros federais, os sites das prefeituras e o noticiário. Uma fonte sozinha nunca troca o nome. Duas fontes diferentes, ou um ato lido, trocam.</p>
+      <p>Quando as fontes discordam, a cidade sai <b>a confirmar</b>, sem nome e com o motivo. Um nome errado é pior que uma dúvida.</p>
+      <p>Para medir o erro, a conta é refeita só com os cadastros e comparada com quem assinou ato no diário oficial: {{IGUAIS}} de {{COMPARADOS}} nomes iguais ({{PCT_IGUAIS}}).</p>
+      <p><a href="{{REPOSITORIO}}/blob/main/METODO.md">Ler o método completo</a></p>
+    </div>
+    <div class="tabela"><table class="graus">
+      <thead><tr><th scope="col">Grau</th><th scope="col">Prova</th><th scope="col">Cidades</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A</th><td>Ato assinado no diário oficial, ou notícia ou ato lido, com data</td><td>{{GRAU_A}}</td></tr>
+        <tr><th scope="row">B</th><td>Dois cadastros públicos ou mais com o mesmo nome</td><td>{{GRAU_B}}</td></tr>
+        <tr><th scope="row">C</th><td>Um cadastro público só</td><td>{{GRAU_C}}</td></tr>
+        <tr><th scope="row">–</th><td>A confirmar</td><td>{{A_CONFIRMAR}}</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <h3>O que a base não garante</h3>
+  <ul class="limites">
+    <li>É o retrato de um dia. Afastamento e cassação se revertem com frequência.</li>
+    <li>Uma troca das últimas oito semanas pode não aparecer, sobretudo no grau C.</li>
+    <li>Férias, viagem e licença curta não mudam o nome.</li>
+    <li>A certeza do nome não vale para o partido.</li>
+  </ul>
+</section>
+
+<section class="larg duas" id="erro">
+  <div>
+    <h2>Apontar um erro</h2>
+    <p>{{CORRECAO}} Os dados de quem avisa não são publicados.</p>
+  </div>
+  <div>
+    <h2>Como citar</h2>
+    <blockquote id="citar">{{CITACAO}}</blockquote>
+    <button type="button" class="copiar" data-de="citar">Copiar a citação</button>
+  </div>
+</section>
+</main>
+
+<footer><div class="larg">
+  <p>Dados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">Creative Commons Atribuição 4.0</a>: qualquer uso, com crédito.</p>
+  <p>Fontes: TSE, CadSUAS (Ministério do Desenvolvimento e Assistência Social), DigiSUS (Ministério da Saúde), diários oficiais dos municípios, sites das prefeituras, <a href="https://www.gdeltproject.org/">GDELT</a>, IBGE e, nos casos lidos, a matéria ou o ato indicado em cada cidade.</p>
+</div></footer>
+<script src="pagina/pagina.js"></script>
+</body>
+</html>

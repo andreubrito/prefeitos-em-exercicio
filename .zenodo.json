@@ -1,0 +1,26 @@
+{
+ "title": "Prefeitos em exercício no Brasil: edição 2026-12-r1",
+ "description": "<p>Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.</p><p>Mayors in office in Brazil: who currently holds the mayor's office in each Brazilian municipality, with party, evidence grade, source, link and date. Monthly edition built from public data only.</p>",
+ "upload_type": "dataset",
+ "access_right": "open",
+ "license": "cc-by-4.0",
+ "language": "por",
+ "version": "2026-12-r1",
+ "publication_date": "2026-12-24",
+ "creators": [
+  {
+   "name": "A definir"
+  }
+ ],
+ "keywords": [
+  "prefeitos",
+  "municípios",
+  "Brasil",
+  "partidos políticos",
+  "eleições municipais",
+  "dados abertos",
+  "mayors",
+  "Brazil",
+  "open data"
+ ]
+}

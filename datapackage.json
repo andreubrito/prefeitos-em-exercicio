@@ -1,0 +1,190 @@
+{
+ "name": "prefeitos-em-exercicio",
+ "title": "Prefeitos em exercício no Brasil",
+ "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.",
+ "version": "2026-12-r1",
+ "created": "2026-12-24",
+ "homepage": "https://andreubrito.github.io/prefeitos-em-exercicio",
+ "keywords": [
+  "prefeitos",
+  "municípios",
+  "Brasil",
+  "partidos políticos",
+  "eleições municipais",
+  "dados abertos",
+  "mayors",
+  "Brazil",
+  "open data"
+ ],
+ "licenses": [
+  {
+   "name": "CC-BY-4.0",
+   "title": "Creative Commons Atribuição 4.0 Internacional",
+   "path": "https://creativecommons.org/licenses/by/4.0/deed.pt-br"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Tribunal Superior Eleitoral, dados abertos",
+   "path": "https://dadosabertos.tse.jus.br/"
+  },
+  {
+   "title": "CadSUAS, Ministério do Desenvolvimento e Assistência Social",
+   "path": "https://aplicacoes.mds.gov.br/cadsuas/"
+  },
+  {
+   "title": "DigiSUS Gestor, Ministério da Saúde",
+   "path": "https://digisusgmp.saude.gov.br/"
+  },
+  {
+   "title": "Diários oficiais dos municípios"
+  },
+  {
+   "title": "Sites das prefeituras"
+  },
+  {
+   "title": "The GDELT Project",
+   "path": "https://www.gdeltproject.org/"
+  },
+  {
+   "title": "Imprensa, tribunais e partidos, com o endereço em cada linha"
+  },
+  {
+   "title": "IBGE",
+   "path": "https://www.ibge.gov.br/"
+  }
+ ],
+ "resources": [
+  {
+   "name": "prefeitos",
+   "path": "dados/atual/prefeitos.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 2132785,
+   "schema": {
+    "fields": [
+     {
+      "name": "ibge",
+      "type": "string",
+      "description": "Código do município no IBGE, com sete dígitos. Leia como texto."
+     },
+     {
+      "name": "municipio",
+      "type": "string",
+      "description": "Nome do município, segundo o IBGE."
+     },
+     {
+      "name": "uf",
+      "type": "string",
+      "description": "Sigla do estado."
+     },
+     {
+      "name": "populacao",
+      "type": "integer",
+      "description": "População estimada pelo IBGE."
+     },
+     {
+      "name": "prefeito",
+      "type": "string",
+      "description": "Nome completo de quem está no cargo. Vazio quando a situação é \"a confirmar\"."
+     },
+     {
+      "name": "nome_de_urna",
+      "type": "string",
+      "description": "Nome usado na urna, quando a pessoa concorreu em 2024."
+     },
+     {
+      "name": "situacao",
+      "type": "string",
+      "description": "Como chegou ao cargo: eleito em 2024, eleito em eleição suplementar, vice que assumiu, vice em exercício, interino, assumiu o cargo ou a confirmar."
+     },
+     {
+      "name": "desde",
+      "type": "string",
+      "description": "Data (AAAA-MM-DD) ou mês (AAAA-MM) da posse, quando a fonte informa. Vazio para quem está no cargo desde 01/01/2025 e quando nenhuma fonte diz."
+     },
+     {
+      "name": "grau_de_prova",
+      "type": "string",
+      "description": "A: ato assinado no diário oficial, ou notícia ou ato lido, com data. B: dois cadastros públicos ou mais com o mesmo nome. C: um cadastro só. Vazio: a confirmar."
+     },
+     {
+      "name": "conferido_em",
+      "type": "date",
+      "description": "Data da prova mais nova."
+     },
+     {
+      "name": "fontes",
+      "type": "string",
+      "description": "O que confirma o nome, com a data de cada fonte, separados por \" | \"."
+     },
+     {
+      "name": "enderecos",
+      "type": "string",
+      "description": "Endereço de cada fonte, na mesma ordem."
+     },
+     {
+      "name": "motivo_da_duvida",
+      "type": "string",
+      "description": "Por que o nome está a confirmar."
+     },
+     {
+      "name": "partido",
+      "type": "string",
+      "description": "Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova."
+     },
+     {
+      "name": "partido_prova",
+      "type": "string",
+      "description": "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": a pessoa dirige o partido na cidade, no estado ou no país. \"eleição\": sigla em que concorreu, que pode ter mudado."
+     },
+     {
+      "name": "partido_fonte",
+      "type": "string",
+      "description": "Quem informou a sigla."
+     },
+     {
+      "name": "partido_data",
+      "type": "string",
+      "description": "Data da fonte da sigla."
+     },
+     {
+      "name": "partido_endereco",
+      "type": "string",
+      "description": "Endereço da notícia ou do ato de filiação."
+     },
+     {
+      "name": "eleito",
+      "type": "string",
+      "description": "Quem venceu a última eleição para prefeito, segundo o TSE."
+     },
+     {
+      "name": "partido_do_eleito",
+      "type": "string",
+      "description": "Partido do eleito na data da eleição."
+     },
+     {
+      "name": "eleito_em",
+      "type": "date",
+      "description": "Data da eleição."
+     },
+     {
+      "name": "vice_da_chapa",
+      "type": "string",
+      "description": "Vice eleito na mesma chapa."
+     },
+     {
+      "name": "partido_do_vice",
+      "type": "string",
+      "description": "Partido do vice na data da eleição."
+     }
+    ],
+    "primaryKey": "ibge",
+    "missingValues": [
+     ""
+    ]
+   }
+  }
+ ]
+}

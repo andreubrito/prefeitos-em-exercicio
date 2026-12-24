@@ -1,0 +1,276 @@
+"""Gera os arquivos públicos a partir de uma edição mensal conferida.
+
+Uso, a partir da raiz do repositório:
+  python3 ferramentas/gerar.py --edicao PASTA_DA_EDICAO [--previa PASTA]
+
+  --edicao   pasta com prefeitos-em-exercicio-EDICAO.csv, mudancas-EDICAO.csv e edicao.json
+  --previa   grava também a página num arquivo só (index-unico.html), que abre sem internet
+
+Grava:
+  dados/atual/       a última edição em CSV, Excel e Parquet, sempre com o mesmo endereço
+  dados/edicoes/     cada edição em CSV, que não muda depois de entregue
+  dados/dicionario.csv, datapackage.json, CITATION.cff, .zenodo.json, README.md, index.html e pagina/dados.json
+
+Nome, responsável, contato, licença e DOI ficam em projeto.json.
+"""
+import argparse
+import base64
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+COLUNAS = [
+    ("ibge", "string", "Código do município no IBGE, com sete dígitos. Leia como texto."),
+    ("municipio", "string", "Nome do município, segundo o IBGE."),
+    ("uf", "string", "Sigla do estado."),
+    ("populacao", "integer", "População estimada pelo IBGE."),
+    ("prefeito", "string", "Nome completo de quem está no cargo. Vazio quando a situação é \"a confirmar\"."),
+    ("nome_de_urna", "string", "Nome usado na urna, quando a pessoa concorreu em 2024."),
+    ("situacao", "string", "Como chegou ao cargo: eleito em 2024, eleito em eleição suplementar, vice que assumiu, vice em exercício, interino, assumiu o cargo ou a confirmar."),
+    ("desde", "string", "Data (AAAA-MM-DD) ou mês (AAAA-MM) da posse, quando a fonte informa. Vazio para quem está no cargo desde 01/01/2025 e quando nenhuma fonte diz."),
+    ("grau_de_prova", "string", "A: ato assinado no diário oficial, ou notícia ou ato lido, com data. B: dois cadastros públicos ou mais com o mesmo nome. C: um cadastro só. Vazio: a confirmar."),
+    ("conferido_em", "date", "Data da prova mais nova."),
+    ("fontes", "string", "O que confirma o nome, com a data de cada fonte, separados por \" | \"."),
+    ("enderecos", "string", "Endereço de cada fonte, na mesma ordem."),
+    ("motivo_da_duvida", "string", "Por que o nome está a confirmar."),
+    ("partido", "string", "Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova."),
+    ("partido_prova", "string", "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": a pessoa dirige o partido na cidade, no estado ou no país. \"eleição\": sigla em que concorreu, que pode ter mudado."),
+    ("partido_fonte", "string", "Quem informou a sigla."),
+    ("partido_data", "string", "Data da fonte da sigla."),
+    ("partido_endereco", "string", "Endereço da notícia ou do ato de filiação."),
+    ("eleito", "string", "Quem venceu a última eleição para prefeito, segundo o TSE."),
+    ("partido_do_eleito", "string", "Partido do eleito na data da eleição."),
+    ("eleito_em", "date", "Data da eleição."),
+    ("vice_da_chapa", "string", "Vice eleito na mesma chapa."),
+    ("partido_do_vice", "string", "Partido do vice na data da eleição."),
+]
+FONTES = [
+    ("Tribunal Superior Eleitoral, dados abertos", "https://dadosabertos.tse.jus.br/"),
+    ("CadSUAS, Ministério do Desenvolvimento e Assistência Social", "https://aplicacoes.mds.gov.br/cadsuas/"),
+    ("DigiSUS Gestor, Ministério da Saúde", "https://digisusgmp.saude.gov.br/"),
+    ("Diários oficiais dos municípios", ""),
+    ("Sites das prefeituras", ""),
+    ("The GDELT Project", "https://www.gdeltproject.org/"),
+    ("Imprensa, tribunais e partidos, com o endereço em cada linha", ""),
+    ("IBGE", "https://www.ibge.gov.br/"),
+]
+UFS = {"AC": "Acre", "AL": "Alagoas", "AM": "Amazonas", "AP": "Amapá", "BA": "Bahia", "CE": "Ceará", "ES": "Espírito Santo", "GO": "Goiás", "MA": "Maranhão", "MG": "Minas Gerais",
+       "MS": "Mato Grosso do Sul", "MT": "Mato Grosso", "PA": "Pará", "PB": "Paraíba", "PE": "Pernambuco", "PI": "Piauí", "PR": "Paraná", "RJ": "Rio de Janeiro", "RN": "Rio Grande do Norte",
+       "RO": "Rondônia", "RR": "Roraima", "RS": "Rio Grande do Sul", "SC": "Santa Catarina", "SE": "Sergipe", "SP": "São Paulo", "TO": "Tocantins"}
+MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
+NOMES = [c for c, _, _ in COLUNAS]
+
+
+def cam(*p):
+    return os.path.join(RAIZ, *p)
+
+
+def br(d):
+    return "/".join(reversed(d.split("-"))) if d else ""
+
+
+def mil(n):
+    return f"{n:,}".replace(",", ".")
+
+
+def pct(a, b):
+    return f"{100 * a / b:.1f}".replace(".", ",") + "%"
+
+
+def gravar(caminho, conteudo):
+    os.makedirs(os.path.dirname(caminho) or ".", exist_ok=True)
+    with open(caminho, "wb") as f:
+        f.write(conteudo if isinstance(conteudo, bytes) else conteudo.encode("utf-8"))
+
+
+def ler_csv(caminho):
+    with open(caminho, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f, delimiter=";"))
+
+
+def em_csv(linhas, colunas):
+    f = io.StringIO()
+    w = csv.DictWriter(f, colunas, lineterminator="\n", extrasaction="ignore")
+    w.writeheader()
+    w.writerows(linhas)
+    return f.getvalue()
+
+
+def excel(linhas, projeto, edicao, caminho):
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+    w = Workbook()
+    a = w.active
+    a.title = "Prefeitos"
+    a.append(NOMES)
+    for x in linhas:
+        a.append([int(x[c]) if c == "populacao" and x[c] else x[c] or None for c in NOMES])
+    larguras = dict(ibge=10, municipio=26, uf=5, populacao=11, prefeito=36, nome_de_urna=26, situacao=26, desde=12, grau_de_prova=9, conferido_em=12, fontes=40, enderecos=30, motivo_da_duvida=36, partido=16, partido_prova=18, partido_fonte=30,
+                    partido_data=12, partido_endereco=30, eleito=36, partido_do_eleito=16, eleito_em=12, vice_da_chapa=36, partido_do_vice=16)
+    for i, c in enumerate(NOMES, 1):
+        z = a.cell(1, i)
+        z.font, z.fill, z.alignment = Font(name="Arial", size=10, bold=True, color="FFFFFF"), PatternFill("solid", fgColor="0A6B7E"), Alignment(vertical="center")
+        a.column_dimensions[get_column_letter(i)].width = larguras[c]
+    a.freeze_panes, a.auto_filter.ref = "C2", a.dimensions
+    d = w.create_sheet("Leia antes")
+    d.column_dimensions["A"].width, d.column_dimensions["B"].width = 22, 110
+    texto = [(projeto["nome"], ""), (f"Edição {edicao['edicao']}", f"Retrato de {br(edicao['retrato_de'])}"), ("", ""),
+             ("Nome", "Linha \"a confirmar\" não traz nome. Não a complete com o eleito."), ("Partido", "Leia sempre com a coluna partido_prova. Quando ela diz \"eleição\", a sigla é a de 2024 e pode ter mudado."),
+             ("", ""), ("Coluna", "O que traz")] + [(c, t) for c, _, t in COLUNAS]
+    for a1, b1 in texto:
+        d.append([a1 or None, b1 or None])
+    for r in d.iter_rows():
+        for z in r:
+            z.font, z.alignment = Font(name="Arial", size=10, bold=z.row in (1, 7)), Alignment(wrap_text=True, vertical="top")
+    w.save(caminho)
+
+
+def parquet(origem, destino):
+    import duckdb
+    tipos = {c: "INTEGER" if t == "integer" else "DATE" if t == "date" else "VARCHAR" for c, t, _ in COLUNAS}
+    lit = lambda s: "'" + s.replace("'", "''") + "'"
+    duckdb.sql(f"COPY (SELECT * FROM read_csv({lit(origem)}, header=true, delim=',', quote='\"', escape='\"', columns={json.dumps(tipos)})) TO {lit(destino)} (FORMAT parquet, COMPRESSION zstd)")
+
+
+def da_pagina(linhas, edicao, projeto, mudancas, tamanhos):
+    """O mínimo para a página, com fontes e endereços repetidos guardados uma vez só."""
+    tab, pos = [], {}
+
+    def t(s):
+        if s not in pos:
+            pos[s] = len(tab)
+            tab.append(s)
+        return pos[s]
+    saida = []
+    for x in linhas:
+        nomes, ends = x["fontes"].split(" | ") if x["fontes"] else [], x["enderecos"].split(" | ") if x["enderecos"] else []
+        fontes = []
+        for n, e in zip(nomes, ends):
+            m = re.match(r"(.*) \((\d{4}-\d\d(?:-\d\d)?)\)$", n)
+            fontes.append([t(m[1] if m else n), m[2] if m else "", t(e)])
+        saida.append([x["ibge"], x["municipio"], x["uf"], int(x["populacao"] or 0), x["prefeito"], x["nome_de_urna"], t(x["situacao"]), x["desde"], x["grau_de_prova"], x["conferido_em"], fontes, x["motivo_da_duvida"],
+                      x["partido"], t(x["partido_prova"]), t(x["partido_fonte"]), x["partido_data"], t(x["partido_endereco"]), x["eleito"], x["partido_do_eleito"], x["eleito_em"]])
+    c = edicao["cobertura"]
+    return {"edicao": edicao["edicao"], "retrato_de": edicao["retrato_de"], "aberto": projeto["aberto"], "cobertura": {k: c[k] for k in ("municipios", "confirmados", "a_confirmar", "graus", "partidos_por", "diarios_graus", "fora_do_eleito")},
+            "mudancas": len(mudancas), "tamanhos": tamanhos, "ufs": UFS, "textos": tab,
+            "campos": ["ibge", "municipio", "uf", "populacao", "prefeito", "urna", "situacao", "desde", "grau", "conferido", "fontes", "motivo", "partido", "prova", "partido_fonte", "partido_data", "partido_url", "eleito", "eleito_partido", "eleito_em"],
+            "linhas": saida}
+
+
+def tam(b):
+    return f"{b / 1048576:.1f}".replace(".", ",") + " MB" if b >= 1048576 else f"{round(b / 1024)} KB"
+
+
+def main():
+    a = argparse.ArgumentParser(description="Arquivos públicos da base de prefeitos em exercício")
+    a.add_argument("--edicao", required=True)
+    a.add_argument("--previa")
+    a = a.parse_args()
+    with open(cam("projeto.json"), encoding="utf-8") as f:
+        pj = json.load(f)
+    with open(os.path.join(a.edicao, "edicao.json"), encoding="utf-8") as f:
+        ed = json.load(f)
+    nome, c = ed["edicao"], ed["cobertura"]
+    linhas = ler_csv(os.path.join(a.edicao, f"prefeitos-em-exercicio-{nome}.csv"))
+    mudancas = ler_csv(os.path.join(a.edicao, f"mudancas-{nome}.csv"))
+    if set(NOMES) != set(linhas[0]):
+        sys.exit(f"Colunas diferentes do dicionário: {set(NOMES) ^ set(linhas[0])}")
+    if pj["aberto"] and not (pj["responsavel"] and pj["contato"]):
+        sys.exit("Para abrir, preencha responsavel e contato em projeto.json.")
+    col_m = ["ibge", "municipio", "uf", "o_que_mudou", "antes", "depois", "desde", "grau_de_prova", "fontes", "enderecos"]
+
+    # 1. dados: a edição que não muda e a cópia de endereço fixo
+    pasta, atual = cam("dados", "edicoes", nome), cam("dados", "atual")
+    texto = em_csv(linhas, NOMES)
+    ja = os.path.join(pasta, f"prefeitos-{nome}.csv")
+    if pj["aberto"] and os.path.exists(ja) and open(ja, encoding="utf-8").read() != texto:
+        sys.exit(f"A edição {nome} já foi publicada com outro conteúdo. Edição entregue não se altera: gere uma revisão.")
+    for d, sufixo in ((pasta, f"-{nome}"), (atual, "")):
+        gravar(os.path.join(d, f"prefeitos{sufixo}.csv"), texto)
+        gravar(os.path.join(d, f"mudancas{sufixo}.csv"), em_csv(mudancas, col_m))
+    excel(linhas, pj, ed, os.path.join(atual, "prefeitos.xlsx"))
+    parquet(os.path.join(atual, "prefeitos.csv"), os.path.join(atual, "prefeitos.parquet"))
+    resumo = {"edicao": nome, "retrato_de": ed["retrato_de"], "anterior": ed["anterior"], "municipios": c["municipios"], "confirmados": c["confirmados"], "a_confirmar": c["a_confirmar"], "graus": c["graus"],
+              "partido_por_prova": {"notícia ou ato": c["partidos_por"].get("lido", 0), "registro do TSE": c["partidos_por"].get("tse", 0), "eleição": c["partidos_por"].get("eleicao", 0), "sem sigla": c["partidos_por"].get("nenhum", 0)},
+              "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "mudancas": len(mudancas)}
+    for d in (pasta, atual):
+        soma = {n: hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() for n in sorted(os.listdir(d)) if n != "edicao.json"}
+        gravar(os.path.join(d, "edicao.json"), json.dumps(resumo | {"sha256": soma}, ensure_ascii=False, indent=1) + "\n")
+    dic = io.StringIO()
+    w = csv.writer(dic, lineterminator="\n")
+    w.writerows([("coluna", "tipo", "o_que_traz")] + COLUNAS)
+    gravar(cam("dados", "dicionario.csv"), dic.getvalue())
+
+    # 2. descrição para máquinas
+    sem = lambda d: {k: v for k, v in d.items() if v not in ("", None, [])}
+    quem = pj["responsavel"] or "A definir"
+    descricao = (f"Quem está no cargo de prefeito em cada um dos {mil(c['municipios'])} municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.")
+    chaves = ["prefeitos", "municípios", "Brasil", "partidos políticos", "eleições municipais", "dados abertos", "mayors", "Brazil", "open data"]
+    gravar(cam("datapackage.json"), json.dumps({
+        "name": "prefeitos-em-exercicio", "title": pj["nome"], "description": descricao, "version": nome, "created": ed["retrato_de"], "homepage": pj["pagina"], "keywords": chaves,
+        "licenses": [{"name": pj["licenca"], "title": "Creative Commons Atribuição 4.0 Internacional", "path": "https://creativecommons.org/licenses/by/4.0/deed.pt-br"}],
+        "sources": [sem({"title": t, "path": u}) for t, u in FONTES],
+        "resources": [{"name": "prefeitos", "path": "dados/atual/prefeitos.csv", "format": "csv", "mediatype": "text/csv", "encoding": "utf-8", "bytes": os.path.getsize(os.path.join(atual, "prefeitos.csv")),
+                       "schema": {"fields": [{"name": n, "type": t, "description": d} for n, t, d in COLUNAS], "primaryKey": "ibge", "missingValues": [""]}}]}, ensure_ascii=False, indent=1) + "\n")
+    gravar(cam(".zenodo.json"), json.dumps(sem({
+        "title": f"{pj['nome']}: edição {nome}", "description": f"<p>{descricao}</p><p>{pj['nome_em_ingles']}: who currently holds the mayor's office in each Brazilian municipality, with party, evidence grade, source, link and date. Monthly edition built from public data only.</p>",
+        "upload_type": "dataset", "access_right": "open", "license": "cc-by-4.0", "language": "por", "version": nome, "publication_date": ed["retrato_de"], "creators": [{"name": quem}], "keywords": chaves}), ensure_ascii=False, indent=1) + "\n")
+    gravar(cam("CITATION.cff"), "\n".join([x for x in (
+        "cff-version: 1.2.0", 'message: "Se usar esta base, cite a edição."', "type: dataset", f"title: \"{pj['nome']}\"", "authors:", f"  - name: \"{quem}\"", f"version: \"{nome}\"", f"date-released: \"{ed['retrato_de']}\"",
+        f"license: {pj['licenca']}", f"repository-code: \"https://github.com/{pj['repositorio']}\"", f"url: \"{pj['pagina']}\"", f"doi: {pj['doi']}" if pj["doi"] else "") if x]) + "\n")
+
+    # 3. apresentação e página
+    p = resumo["partido_por_prova"]
+    iguais, total = (sum(c["diarios_graus"].get(g, [0, 0])[i] for g in "BC") for i in (0, 1))
+    ano, mes = nome[:4], int(nome[5:7])
+    cita = f"{pj['nome']}. Edição {nome}, retrato de {br(ed['retrato_de'])}. {pj['responsavel'] + '. ' if pj['responsavel'] else ''}Disponível em: {'https://doi.org/' + pj['doi'] if pj['doi'] else pj['pagina']}."
+    tamanhos = {e: tam(os.path.getsize(os.path.join(atual, f"prefeitos.{e}"))) for e in ("csv", "xlsx", "parquet")}
+    ld = sem({"@context": "https://schema.org/", "@type": "Dataset", "name": pj["nome"], "alternateName": pj["nome_em_ingles"], "description": descricao, "url": pj["pagina"], "version": nome, "dateModified": ed["retrato_de"],
+              "temporalCoverage": ed["retrato_de"], "spatialCoverage": {"@type": "Place", "name": "Brasil"}, "inLanguage": "pt-BR", "isAccessibleForFree": True, "license": "https://creativecommons.org/licenses/by/4.0/", "keywords": chaves,
+              "creator": {"@type": "Person", "name": pj["responsavel"]} if pj["responsavel"] else None, "identifier": f"https://doi.org/{pj['doi']}" if pj["doi"] else None, "variableMeasured": NOMES,
+              "distribution": [{"@type": "DataDownload", "encodingFormat": m, "contentUrl": f"{pj['pagina']}/dados/atual/prefeitos.{e}"} for e, m in
+                               (("csv", "text/csv"), ("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), ("parquet", "application/vnd.apache.parquet"))]})
+    correcao = (f"Escreva para {pj['contato']}" if "@" in pj["contato"] else f"Use {pj['contato']}") + ", com a cidade, o nome certo e uma prova com data: ato oficial, decisão ou notícia." if pj["contato"] else \
+        "O endereço para correções será definido antes da abertura."
+    valores = {
+        "NOME": pj["nome"], "NOME_EN": pj["nome_em_ingles"], "EDICAO": nome, "RETRATO": br(ed["retrato_de"]), "MES": f"{MESES[mes - 1]} de {ano}", "MUNICIPIOS": mil(c["municipios"]), "CONFIRMADOS": mil(c["confirmados"]), "A_CONFIRMAR": mil(c["a_confirmar"]),
+        "PCT_CONFIRMADOS": pct(c["confirmados"], c["municipios"]), "FORA": mil(c["fora_do_eleito"]), "GRAU_A": mil(c["graus"]["A"]), "GRAU_B": mil(c["graus"]["B"]), "GRAU_C": mil(c["graus"]["C"]),
+        "DIARIO_B": "{} de {}".format(*map(mil, c["diarios_graus"].get("B", [0, 0]))), "DIARIO_C": "{} de {}".format(*map(mil, c["diarios_graus"].get("C", [0, 0]))), "IGUAIS": mil(iguais), "COMPARADOS": mil(total),
+        "PCT_IGUAIS": pct(iguais, total), "P_LIDO": mil(p["notícia ou ato"]), "P_TSE": mil(p["registro do TSE"]), "P_ELEICAO": mil(p["eleição"]), "P_NENHUM": mil(p["sem sigla"]), "PCT_ELEICAO": pct(p["eleição"], c["municipios"]),
+        "PAGINA": pj["pagina"], "REPOSITORIO": f"https://github.com/{pj['repositorio']}", "CITACAO": cita, "CORRECAO": correcao, "TAM_CSV": tamanhos["csv"], "TAM_XLSX": tamanhos["xlsx"], "TAM_PARQUET": tamanhos["parquet"], "DESCRICAO": descricao,
+        "AVISO": "" if pj["aberto"] else "Versão de teste, ainda não aberta ao público.", "COLUNAS": "\n".join(f"| `{n}` | {d} |" for n, _, d in COLUNAS), "JSONLD": json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c"),
+        "ROBOS": "" if pj["aberto"] else '<meta name="robots" content="noindex">'}
+    for modelo in ("README.md", "index.html"):
+        with open(cam("modelos", modelo), encoding="utf-8") as f:
+            s = f.read()
+        s = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: valores[m[1]], s)
+        gravar(cam(modelo), re.sub(r"\n{3,}", "\n\n", s))
+    dados = json.dumps(da_pagina(linhas, ed, pj, mudancas, tamanhos), ensure_ascii=False, separators=(",", ":"))
+    gravar(cam("pagina", "dados.json"), dados)
+
+    # 4. a mesma página num arquivo só
+    if a.previa:
+        b64 = lambda f: base64.b64encode(open(f, "rb").read()).decode()
+        with open(cam("index.html"), encoding="utf-8") as f:
+            s = f.read()
+        with open(cam("pagina", "estilo.css"), encoding="utf-8") as f:
+            css = re.sub(r"url\((geist[\w-]*\.woff2)\)", lambda m: f"url(data:font/woff2;base64,{b64(cam('pagina', m[1]))})", f.read())
+        with open(cam("pagina", "pagina.js"), encoding="utf-8") as f:
+            js = f.read()
+        s = s.replace('<link rel="stylesheet" href="pagina/estilo.css">', f"<style>{css}</style>")
+        s = s.replace('<script src="pagina/pagina.js"></script>', '<script type="application/json" id="dados">' + dados.replace("<", "\\u003c") + f"</script>\n<script>{js}</script>")
+        tipo = {"csv": "text/csv", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "parquet": "application/octet-stream"}
+        for e, m in tipo.items():
+            s = s.replace(f'href="dados/atual/prefeitos.{e}"', f'href="data:{m};base64,{b64(os.path.join(atual, "prefeitos." + e))}"')
+        gravar(os.path.join(a.previa, "index-unico.html"), s)
+    print(f"Edição {nome}: {len(linhas)} municípios, {len(mudancas)} mudanças. Tamanhos: {tamanhos}. Página: {tam(len(dados.encode()))}")
+
+
+if __name__ == "__main__":
+    main()

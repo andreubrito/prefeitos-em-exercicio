@@ -1,0 +1,69 @@
+"""Confere os arquivos publicados: os três formatos trazem a mesma coisa, toda linha tem prova e nada pessoal escapou.
+
+Uso: python3 testes/conferir.py
+"""
+import csv
+import hashlib
+import json
+import os
+import re
+import sys
+
+import duckdb
+from openpyxl import load_workbook
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+cam = lambda *p: os.path.join(RAIZ, *p)
+PESSOAL = re.compile(r"\d{3}\.\d{3}\.\d{3}-\d{2}|[\w.+-]+@[\w-]+\.[\w.]+|\(\d{2}\)\s?9?\d{4}-?\d{4}")
+falhas = 0
+
+
+def confere(ok, texto):
+    global falhas
+    falhas += not ok
+    print("ok   " if ok else "FALHA", texto)
+
+
+def ler(p):
+    with open(p, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+atual = ler(cam("dados", "atual", "prefeitos.csv"))
+with open(cam("dados", "atual", "edicao.json"), encoding="utf-8") as f:
+    ed = json.load(f)
+with open(cam("projeto.json"), encoding="utf-8") as f:
+    pj = json.load(f)
+cols = list(atual[0])
+confere(len(atual) == 5569 == len({x["ibge"] for x in atual}), f"{len(atual)} municípios, sem repetição")
+confere(all(re.fullmatch(r"\d{7}", x["ibge"]) for x in atual), "código do IBGE com sete dígitos")
+certos = [x for x in atual if x["situacao"] != "a confirmar"]
+confere(len(certos) == ed["confirmados"] and len(atual) - len(certos) == ed["a_confirmar"], f"{len(certos)} confirmados e {len(atual) - len(certos)} a confirmar, como em edicao.json")
+confere(all(x["prefeito"] and x["grau_de_prova"] in "ABC" and x["conferido_em"] and x["enderecos"].startswith("http") for x in certos), "todo nome tem grau de prova, data e endereço")
+confere(all(not x["prefeito"] and not x["partido"] and x["motivo_da_duvida"] for x in atual if x["situacao"] == "a confirmar"), "linha a confirmar sai sem nome, sem partido e com motivo")
+confere(all(x["partido_prova"] for x in atual if x["partido"]), "toda sigla diz de onde veio")
+confere(not any(PESSOAL.search(v) for x in atual for v in x.values()), "sem CPF, telefone ou e-mail")
+
+parq = duckdb.execute("SELECT * FROM read_parquet(?)", [cam("dados", "atual", "prefeitos.parquet")])
+nomes = [d[0] for d in parq.description]
+txt = lambda v: "" if v is None else str(v)
+confere(nomes == cols and [[txt(v) for v in r] for r in parq.fetchall()] == [[x[c] for c in cols] for x in atual], "Parquet igual ao CSV, célula por célula")
+folha = load_workbook(cam("dados", "atual", "prefeitos.xlsx"), read_only=True)["Prefeitos"].iter_rows(values_only=True)
+confere(list(next(folha)) == cols and [[txt(v) for v in r] for r in folha] == [[x[c] for c in cols] for x in atual], "Excel igual ao CSV, célula por célula")
+
+with open(cam("pagina", "dados.json"), encoding="utf-8") as f:
+    pag = json.load(f)
+i = {c: n for n, c in enumerate(pag["campos"])}
+confere([[l[i["ibge"]], l[i["prefeito"]], l[i["partido"]], pag["textos"][l[i["situacao"]]], pag["textos"][l[i["prova"]]]] for l in pag["linhas"]] == [[x["ibge"], x["prefeito"], x["partido"], x["situacao"], x["partido_prova"]] for x in atual], "página com os mesmos nomes, partidos, situações e provas do CSV")
+for nome in sorted(os.listdir(cam("dados", "edicoes"))) + [None]:
+    pasta = cam("dados", "edicoes", nome) if nome else cam("dados", "atual")
+    with open(os.path.join(pasta, "edicao.json"), encoding="utf-8") as f:
+        soma = json.load(f)["sha256"]
+    confere(all(hashlib.sha256(open(os.path.join(pasta, a), "rb").read()).hexdigest() == h for a, h in soma.items()), f"arquivos de {nome or 'atual'} sem alteração desde a geração")
+with open(cam("dados", "edicoes", ed["edicao"], f"prefeitos-{ed['edicao']}.csv"), "rb") as a, open(cam("dados", "atual", "prefeitos.csv"), "rb") as b:
+    confere(a.read() == b.read(), "a edição mais nova é a que está no endereço fixo")
+soltos = [f for f in ("README.md", "index.html", "CITATION.cff") if "{{" in open(cam(f), encoding="utf-8").read()]
+confere(not soltos, "nenhum campo do modelo ficou sem preencher")
+confere(not pj["aberto"] or bool(pj["responsavel"] and pj["contato"]), "base aberta só com responsável e contato definidos" if pj["aberto"] else "versão de teste, com o aviso à vista")
+confere(pj["aberto"] or all("Versão de teste" in open(cam(f), encoding="utf-8").read() for f in ("README.md", "index.html")), "aviso de teste nas duas apresentações" if not pj["aberto"] else "sem aviso de teste")
+sys.exit(f"{falhas} falhas" if falhas else 0)

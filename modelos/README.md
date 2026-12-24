@@ -1,0 +1,95 @@
+# {{NOME}}
+
+{{AVISO}}
+
+Quem está no cargo de prefeito, hoje, em cada um dos {{MUNICIPIOS}} municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. A edição sai uma vez por mês e usa só dados públicos.
+
+O Tribunal Superior Eleitoral publica quem foi eleito. Não há cadastro público e permanente que diga quem governa agora, depois de renúncias, mortes, cassações e novas eleições. Em {{FORA}} cidades, o prefeito já não é quem venceu em outubro de 2024.
+
+**Edição {{EDICAO}}, retrato de {{RETRATO}}:** {{CONFIRMADOS}} cidades confirmadas ({{PCT_CONFIRMADOS}}) e {{A_CONFIRMAR}} a confirmar.
+
+Página com busca por cidade: {{PAGINA}}
+
+## Baixar
+
+| Formato | Arquivo | Tamanho |
+|---|---|---|
+| CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | {{TAM_CSV}} |
+| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | {{TAM_XLSX}} |
+| Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | {{TAM_PARQUET}} |
+
+O endereço dos três não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
+
+**R**
+
+```r
+library(readr)
+prefeitos <- read_csv(
+  "{{PAGINA}}/dados/atual/prefeitos.csv",
+  col_types = cols(ibge = "c", desde = "c", partido_data = "c")
+)
+```
+
+**Python**
+
+```python
+import pandas as pd
+prefeitos = pd.read_csv(
+    "{{PAGINA}}/dados/atual/prefeitos.csv",
+    dtype={"ibge": str},
+)
+```
+
+O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE deve ser lido como texto. Exemplos completos, com as contas mais comuns, estão em [`exemplos`](exemplos).
+
+## Antes de usar
+
+1. **"A confirmar" não traz nome.** Não complete a linha com o eleito: é justamente a cidade em que há dúvida.
+2. **O partido é menos certo que o nome.** Nenhum órgão publica a filiação atual dos prefeitos. A coluna `partido_prova` diz de onde vem cada sigla:
+
+   | Prova | Cidades |
+   |---|---|
+   | notícia ou ato de filiação | {{P_LIDO}} |
+   | registro do TSE, para quem dirige o partido | {{P_TSE}} |
+   | só a eleição, e pode ter mudado | {{P_ELEICAO}} |
+   | sem sigla | {{P_NENHUM}} |
+
+3. **É o retrato de um dia.** Afastamento e cassação se revertem com frequência, e uma troca das últimas semanas pode não aparecer.
+
+## Quanto dá para confiar
+
+Cada nome tem um grau de prova.
+
+| Grau | Prova | Cidades | Igual a quem assinou no diário oficial |
+|---|---|---|---|
+| A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | {{GRAU_A}} | é a própria prova |
+| B | Dois cadastros públicos ou mais com o mesmo nome | {{GRAU_B}} | {{DIARIO_B}} |
+| C | Um cadastro público só | {{GRAU_C}} | {{DIARIO_C}} |
+
+A última coluna refaz a conta sem os diários, só com os cadastros, e compara o nome com o de quem assinou ato oficial. O método inteiro, com as regras de cada caso, está em [`METODO.md`](METODO.md).
+
+## Colunas
+
+| Coluna | O que traz |
+|---|---|
+{{COLUNAS}}
+
+A mesma lista está em [`dados/dicionario.csv`](dados/dicionario.csv) e, para programas, em [`datapackage.json`](datapackage.json).
+
+## Apontar um erro
+
+{{CORRECAO}} Com prova, a correção entra na edição seguinte ou numa revisão numerada. Os dados de quem avisa não são publicados.
+
+## Citar
+
+> {{CITACAO}}
+
+## Licença e fontes
+
+Os dados estão sob a licença [Creative Commons Atribuição 4.0](LICENSE): qualquer uso é permitido, com crédito. As fontes são o Tribunal Superior Eleitoral, o CadSUAS (Ministério do Desenvolvimento e Assistência Social), o DigiSUS (Ministério da Saúde), os diários oficiais dos municípios, os sites das prefeituras, a lista de notícias do [GDELT](https://www.gdeltproject.org/), o IBGE e, em cada caso lido, a matéria ou o ato indicado na linha.
+
+A base não traz telefone, e-mail, documento, endereço de pessoa nem avaliação política.
+
+## In English
+
+**{{NOME_EN}}** lists who currently holds the mayor's office in each of the {{MUNICIPIOS}} Brazilian municipalities that elect one, with party, evidence grade, source, link and date. Brazil's electoral court publishes who was elected, not who is in office today. Rows marked `a confirmar` are unconfirmed and carry no name on purpose. Party affiliation is less certain than the name: check `partido_prova`. Released monthly under CC BY 4.0.

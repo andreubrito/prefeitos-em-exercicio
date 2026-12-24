@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Se usar esta base, cite a edição."
+type: dataset
+title: "Prefeitos em exercício no Brasil"
+authors:
+  - name: "A definir"
+version: "2026-12-r1"
+date-released: "2026-12-24"
+license: CC-BY-4.0
+repository-code: "https://github.com/andreubrito/prefeitos-em-exercicio"
+url: "https://andreubrito.github.io/prefeitos-em-exercicio"

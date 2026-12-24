@@ -1,0 +1,28 @@
+name: Apontar um erro
+description: O nome, a situação ou o partido de um prefeito está errado ou desatualizado.
+title: "Correção: "
+labels: [correção]
+body:
+  - type: input
+    id: cidade
+    attributes:
+      label: Cidade e estado
+      placeholder: "Ex.: Juazeiro do Norte, CE"
+    validations:
+      required: true
+  - type: input
+    id: certo
+    attributes:
+      label: O que está errado e qual é o certo
+    validations:
+      required: true
+  - type: input
+    id: prova
+    attributes:
+      label: Endereço de uma prova com data
+      description: Ato oficial, decisão ou notícia. Sem prova, o aviso abre a verificação, mas não muda a base.
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: Este aviso é público. Não escreva telefone, e-mail nem documento de ninguém.

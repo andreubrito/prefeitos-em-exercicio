@@ -1,0 +1,24 @@
+coluna,tipo,o_que_traz
+ibge,string,"Código do município no IBGE, com sete dígitos. Leia como texto."
+municipio,string,"Nome do município, segundo o IBGE."
+uf,string,Sigla do estado.
+populacao,integer,População estimada pelo IBGE.
+prefeito,string,"Nome completo de quem está no cargo. Vazio quando a situação é ""a confirmar""."
+nome_de_urna,string,"Nome usado na urna, quando a pessoa concorreu em 2024."
+situacao,string,"Como chegou ao cargo: eleito em 2024, eleito em eleição suplementar, vice que assumiu, vice em exercício, interino, assumiu o cargo ou a confirmar."
+desde,string,"Data (AAAA-MM-DD) ou mês (AAAA-MM) da posse, quando a fonte informa. Vazio para quem está no cargo desde 01/01/2025 e quando nenhuma fonte diz."
+grau_de_prova,string,"A: ato assinado no diário oficial, ou notícia ou ato lido, com data. B: dois cadastros públicos ou mais com o mesmo nome. C: um cadastro só. Vazio: a confirmar."
+conferido_em,date,Data da prova mais nova.
+fontes,string,"O que confirma o nome, com a data de cada fonte, separados por "" | ""."
+enderecos,string,"Endereço de cada fonte, na mesma ordem."
+motivo_da_duvida,string,Por que o nome está a confirmar.
+partido,string,Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova.
+partido_prova,string,"De onde vem a sigla. ""notícia ou ato"": filiação publicada, com endereço. ""registro do TSE"": a pessoa dirige o partido na cidade, no estado ou no país. ""eleição"": sigla em que concorreu, que pode ter mudado."
+partido_fonte,string,Quem informou a sigla.
+partido_data,string,Data da fonte da sigla.
+partido_endereco,string,Endereço da notícia ou do ato de filiação.
+eleito,string,"Quem venceu a última eleição para prefeito, segundo o TSE."
+partido_do_eleito,string,Partido do eleito na data da eleição.
+eleito_em,date,Data da eleição.
+vice_da_chapa,string,Vice eleito na mesma chapa.
+partido_do_vice,string,Partido do vice na data da eleição.
