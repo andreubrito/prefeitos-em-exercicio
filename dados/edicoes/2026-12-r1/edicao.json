@@ -7,8 +7,8 @@
  "a_confirmar": 56,
  "graus": {
   "A": 1247,
-  "B": 1695,
-  "C": 2571
+  "B": 1699,
+  "C": 2567
  },
  "partido_por_prova": {
   "notícia ou ato": 244,
@@ -18,12 +18,12 @@
  },
  "iguais_ao_diario_oficial": {
   "B": [
-   441,
-   442
+   443,
+   444
   ],
   "C": [
-   674,
-   677
+   672,
+   675
   ]
  },
  "amostra_lida_a_mao": [
@@ -32,7 +32,7 @@
  ],
  "mudancas": 116,
  "sha256": {
-  "mudancas-2026-12-r1.csv": "cbbb23e588e5eaf9faf8ff83a26b341c35ff40c55a48a79dbce7bce1974514db",
-  "prefeitos-2026-12-r1.csv": "90c23f2d4fa064ab3a9c4c40f6e99c08d7fddd1c03576515a8516862f7129c74"
+  "mudancas-2026-12-r1.csv": "f186f1616e7e4cd13d140c808880e878bd4a2133a523fe6c5f11615bd2348c59",
+  "prefeitos-2026-12-r1.csv": "9ff0a50e77cf7db2bf9993abb66e2eac106109523dcee6839166283ff8eabcef"
  }
 }

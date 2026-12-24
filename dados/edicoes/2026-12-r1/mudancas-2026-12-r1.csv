@@ -50,46 +50,46 @@ ibge,municipio,uf,o_que_mudou,antes,depois,desde,grau_de_prova,fontes,enderecos
 2929909,Seabra,BA,partido,PC do B,PCdoB,,B,CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://seabra.ba.gov.br/o-prefeito
 3102407,Alvorada de Minas,MG,partido,MDB,PSB,,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-23),https://www.diariomunicipal.com.br/amm-mg/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.alvoradademinas.mg.gov.br/secretaria/2025/04/05/prefeito-e-vice-prefeito
 3115359,Catas Altas,MG,passou a confirmado,,Saulo Morais de Castro,,A,Diário oficial dos municípios (2026-12-23),https://www.diariomunicipal.com.br/amm-mg/
-3118106,Congonhas do Norte,MG,partido,PSD,PSB,,B,CadSUAS (MDS) (2026-12-23) | Site da prefeitura (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.congonhasdonorte.mg.gov.br/portal/secretarias
-3118403,Conselheiro Pena,MG,partido,PMB,DEMOCRATA,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3132800,Itambé do Mato Dentro,MG,partido,PP,PSB,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3134608,Jaboticatubas,MG,partido,SOLIDARIEDADE,PSB,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3135209,Januária,MG,partido,PODE,AVANTE,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3118106,Congonhas do Norte,MG,partido,PSD,PSB,,B,CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.congonhasdonorte.mg.gov.br/portal/secretarias
+3118403,Conselheiro Pena,MG,partido,PMB,DEMOCRATA,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3132800,Itambé do Mato Dentro,MG,partido,PP,PSB,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3134608,Jaboticatubas,MG,partido,SOLIDARIEDADE,PSB,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3135209,Januária,MG,partido,PODE,AVANTE,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
 3137304,Lagoa dos Patos,MG,passou a confirmado,,Hercules Vandy Duraes da Fonseca,,A,Diário oficial dos municípios (2026-12-23),https://www.diariomunicipal.com.br/amm-mg/
-3139003,Machado,MG,partido,PP,PODE,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3147501,Passabém,MG,partido,MOBILIZA,PSB,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3149150,Pedras de Maria da Cruz,MG,partido,PODE,AVANTE,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3158003,Santa Maria de Itabira,MG,partido,PSD,PSB,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3159001,Santana do Riacho,MG,partido,REPUBLICANOS,PSB,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3160207,Santo Antônio do Itambé,MG,partido,PDT,PSB,,A,Diário oficial dos municípios (2026-12-21) | CadSUAS (MDS) (2026-12-23),https://www.diariomunicipal.com.br/amm-mg/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3168309,Taquaraçu de Minas,MG,partido,PP,PSB,,B,CadSUAS (MDS) (2026-12-23) | Site da prefeitura (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.taquaracudeminas.mg.gov.br/gabinete/
-3300258,Arraial do Cabo,RJ,partido,PL,PSD,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3303708,Paraíba do Sul,RJ,partido,UNIÃO,PSD,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3530805,Mogi Mirim,SP,partido,PDT,MDB,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3547809,Santo André,SP,partido,PSDB,CIDADANIA,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-3548807,São Caetano do Sul,SP,partido,PL,REPUBLICANOS,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4100905,Amaporã,PR,partido,PP,PSD,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://www.diariomunicipal.com.br/amp/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4103909,Campina da Lagoa,PR,partido,PP,PSD,,B,CadSUAS (MDS) (2026-12-23) | Site da prefeitura (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.campinadalagoa.pr.gov.br/index.php?mod=944&idSec=24
-4105706,Clevelândia,PR,partido,PSD,DC,,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-23) | Site da prefeitura (2026-12-23),https://www.diariomunicipal.com.br/amp/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.clevelandia.pr.gov.br/gabinete/
-4106308,Corbélia,PR,partido,PP,PSD,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4117305,Ortigueira,PR,partido,PP,PSD,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4117909,Palotina,PR,partido,MDB,PSD,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4119905,Ponta Grossa,PR,partido,UNIÃO,PL,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4124020,Santa Tereza do Oeste,PR,partido,PP,PSD,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4128708,Vitorino,PR,partido,PSD,DC,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://www.diariomunicipal.com.br/amp/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4200507,Águas de Chapecó,SC,partido,PP,PL,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4202073,Balneário Gaivota,SC,partido,PSDB,REPUBLICANOS,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4202578,Bom Jesus do Oeste,SC,partido,PSD,PL,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4205407,Florianópolis,SC,partido,PSD,PODE,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4206652,Guatambú,SC,partido,PSD,PL,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4208609,Jaborá,SC,partido,UNIÃO,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4209409,Laguna,SC,partido,PL,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4210035,Luzerna,SC,partido,PSD,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4211306,Navegantes,SC,partido,PP,PL,2026-04-30,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4212650,Pescaria Brava,SC,partido,PP,PL,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4215653,Santa Rosa do Sul,SC,partido,PSDB,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4218004,Tijucas,SC,partido,PP,PL,,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-23),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
-4302402,Bom Retiro do Sul,RS,partido,PSB,PSD,,C,CadSUAS (MDS) (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3139003,Machado,MG,partido,PP,PODE,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3147501,Passabém,MG,partido,MOBILIZA,PSB,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3149150,Pedras de Maria da Cruz,MG,partido,PODE,AVANTE,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3158003,Santa Maria de Itabira,MG,partido,PSD,PSB,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3159001,Santana do Riacho,MG,partido,REPUBLICANOS,PSB,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3160207,Santo Antônio do Itambé,MG,partido,PDT,PSB,,A,Diário oficial dos municípios (2026-12-21) | CadSUAS (MDS) (2026-12-24),https://www.diariomunicipal.com.br/amm-mg/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3168309,Taquaraçu de Minas,MG,partido,PP,PSB,,B,CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.taquaracudeminas.mg.gov.br/gabinete/
+3300258,Arraial do Cabo,RJ,partido,PL,PSD,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3303708,Paraíba do Sul,RJ,partido,UNIÃO,PSD,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3530805,Mogi Mirim,SP,partido,PDT,MDB,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3547809,Santo André,SP,partido,PSDB,CIDADANIA,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+3548807,São Caetano do Sul,SP,partido,PL,REPUBLICANOS,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4100905,Amaporã,PR,partido,PP,PSD,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://www.diariomunicipal.com.br/amp/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4103909,Campina da Lagoa,PR,partido,PP,PSD,,B,CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-23),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.campinadalagoa.pr.gov.br/index.php?mod=944&idSec=24
+4105706,Clevelândia,PR,partido,PSD,DC,,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-23),https://www.diariomunicipal.com.br/amp/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.clevelandia.pr.gov.br/gabinete/
+4106308,Corbélia,PR,partido,PP,PSD,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4117305,Ortigueira,PR,partido,PP,PSD,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4117909,Palotina,PR,partido,MDB,PSD,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4119905,Ponta Grossa,PR,partido,UNIÃO,PL,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4124020,Santa Tereza do Oeste,PR,partido,PP,PSD,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4128708,Vitorino,PR,partido,PSD,DC,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://www.diariomunicipal.com.br/amp/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4200507,Águas de Chapecó,SC,partido,PP,PL,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4202073,Balneário Gaivota,SC,partido,PSDB,REPUBLICANOS,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4202578,Bom Jesus do Oeste,SC,partido,PSD,PL,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4205407,Florianópolis,SC,partido,PSD,PODE,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4206652,Guatambú,SC,partido,PSD,PL,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4208609,Jaborá,SC,partido,UNIÃO,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4209409,Laguna,SC,partido,PL,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4210035,Luzerna,SC,partido,PSD,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4211306,Navegantes,SC,partido,PP,PL,2026-04-30,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4212650,Pescaria Brava,SC,partido,PP,PL,,A,Diário oficial dos municípios (2026-12-24) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4215653,Santa Rosa do Sul,SC,partido,PSDB,REPUBLICANOS,,A,Diário oficial dos municípios (2026-12-23) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4218004,Tijucas,SC,partido,PP,PL,,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-24),https://diariomunicipal.sc.gov.br/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
+4302402,Bom Retiro do Sul,RS,partido,PSB,PSD,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
 4310579,Itapuca,RS,partido,PDT,PL,,C,CadSUAS (MDS) (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html
 4318606,São José do Ouro,RS,partido,PSDB,PSD,,A,Diário oficial dos municípios (2026-12-22) | CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-24),https://www.diariomunicipal.com.br/famurs/ | https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.saojosedoouro.rs.gov.br/pg.php?area=GABINETE
 4322707,Vera Cruz,RS,partido,PSB,PSD,,B,CadSUAS (MDS) (2026-12-24) | Site da prefeitura (2026-12-24),https://aplicacoes.mds.gov.br/cadsuas/visualizarConsultaExterna.html | https://www.veracruz.rs.gov.br/

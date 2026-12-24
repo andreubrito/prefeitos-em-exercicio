@@ -15,7 +15,7 @@ Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercic
 | Formato | Arquivo | Tamanho |
 |---|---|---|
 | CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | 2,2 MB |
-| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 899 KB |
+| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 900 KB |
 | Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 393 KB |
 
 O endereço dos três não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
@@ -71,8 +71,8 @@ Cada nome tem um grau de prova.
 | Grau | Prova | Cidades | Igual a quem assinou no diário oficial |
 |---|---|---|---|
 | A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | 1.247 | é a própria prova |
-| B | Dois cadastros públicos ou mais com o mesmo nome | 1.695 | 441 de 442 |
-| C | Um cadastro público só | 2.571 | 674 de 677 |
+| B | Dois cadastros públicos ou mais com o mesmo nome | 1.699 | 443 de 444 |
+| C | Um cadastro público só | 2.567 | 672 de 675 |
 
 A última coluna refaz a conta sem os diários, só com os cadastros, e compara o nome com o de quem assinou ato oficial. O método inteiro, com as regras de cada caso, está em [`METODO.md`](METODO.md).
 

@@ -7,8 +7,8 @@
  "a_confirmar": 56,
  "graus": {
   "A": 1247,
-  "B": 1695,
-  "C": 2571
+  "B": 1699,
+  "C": 2567
  },
  "partido_por_prova": {
   "notícia ou ato": 244,
@@ -18,12 +18,12 @@
  },
  "iguais_ao_diario_oficial": {
   "B": [
-   441,
-   442
+   443,
+   444
   ],
   "C": [
-   674,
-   677
+   672,
+   675
   ]
  },
  "amostra_lida_a_mao": [
@@ -32,9 +32,9 @@
  ],
  "mudancas": 116,
  "sha256": {
-  "mudancas.csv": "cbbb23e588e5eaf9faf8ff83a26b341c35ff40c55a48a79dbce7bce1974514db",
-  "prefeitos.csv": "90c23f2d4fa064ab3a9c4c40f6e99c08d7fddd1c03576515a8516862f7129c74",
-  "prefeitos.parquet": "d834a583e365623bae904107d725571a9e4d330d51ef90ae92a19e0cf90b306a",
-  "prefeitos.xlsx": "8bc28b26171edeb8968b46f9f358251d7b104443e01834de1efa4a12b7e3d702"
+  "mudancas.csv": "f186f1616e7e4cd13d140c808880e878bd4a2133a523fe6c5f11615bd2348c59",
+  "prefeitos.csv": "9ff0a50e77cf7db2bf9993abb66e2eac106109523dcee6839166283ff8eabcef",
+  "prefeitos.parquet": "d459f501f02d43a00eda9c2bec8576c3f7cee4b846ccb2b0a776a263e9ed8713",
+  "prefeitos.xlsx": "d805784e2f290b9fe4d713520cf7540d1eb7dd6cb2d03a0fb67800176621ab4a"
  }
 }
