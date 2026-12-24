@@ -61,7 +61,7 @@
    "format": "csv",
    "mediatype": "text/csv",
    "encoding": "utf-8",
-   "bytes": 2341896,
+   "bytes": 2353799,
    "schema": {
     "fields": [
      {

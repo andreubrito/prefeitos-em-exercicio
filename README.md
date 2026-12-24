@@ -4,9 +4,9 @@ Versão de teste, ainda não aberta ao público.
 
 Quem está no cargo de prefeito, hoje, em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. A edição sai uma vez por mês e usa só dados públicos.
 
-O Tribunal Superior Eleitoral publica quem foi eleito. Não há cadastro público e permanente que diga quem governa agora, depois de renúncias, mortes, cassações e novas eleições. Em 171 cidades, o prefeito já não é quem venceu em outubro de 2024.
+O Tribunal Superior Eleitoral publica quem foi eleito. Não há cadastro público e permanente que diga quem governa agora, depois de renúncias, mortes, cassações e novas eleições. Em 172 cidades, o prefeito já não é quem venceu em outubro de 2024.
 
-**Edição 2026-12-r1, retrato de 24/12/2026:** 5.512 cidades confirmadas (99,0%) e 57 a confirmar.
+**Edição 2026-12-r1, retrato de 24/12/2026:** 5.513 cidades confirmadas (99,0%) e 56 a confirmar.
 
 Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercicio
 
@@ -15,8 +15,8 @@ Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercic
 | Formato | Arquivo | Tamanho |
 |---|---|---|
 | CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | 2,2 MB |
-| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 891 KB |
-| Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 390 KB |
+| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 899 KB |
+| Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 393 KB |
 
 O endereço dos três não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
 
@@ -48,7 +48,7 @@ O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE e o n
 
 ## Fotos
 
-A pasta [`fotos`](fotos) tem 5.512 fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
+A pasta [`fotos`](fotos) tem 5.513 fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
 
 ## Antes de usar
 
@@ -57,10 +57,10 @@ A pasta [`fotos`](fotos) tem 5.512 fotos de quem está no cargo, em `fotos/<cód
 
    | Prova | Cidades |
    |---|---|
-   | notícia ou ato de filiação | 143 |
-   | registro do TSE, para quem dirige o partido | 2.278 |
-   | só a eleição, e pode ter mudado | 3.084 |
-   | sem sigla | 7 |
+   | notícia ou ato de filiação | 244 |
+   | registro do TSE, para quem dirige o partido | 2.260 |
+   | só a eleição, e pode ter mudado | 3.001 |
+   | sem sigla | 8 |
 
 3. **É o retrato de um dia.** Afastamento e cassação se revertem com frequência, e uma troca das últimas semanas pode não aparecer.
 
@@ -70,7 +70,7 @@ Cada nome tem um grau de prova.
 
 | Grau | Prova | Cidades | Igual a quem assinou no diário oficial |
 |---|---|---|---|
-| A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | 1.246 | é a própria prova |
+| A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | 1.247 | é a própria prova |
 | B | Dois cadastros públicos ou mais com o mesmo nome | 1.695 | 441 de 442 |
 | C | Um cadastro público só | 2.571 | 674 de 677 |
 

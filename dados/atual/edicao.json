@@ -3,18 +3,18 @@
  "retrato_de": "2026-12-24",
  "anterior": "2026-12",
  "municipios": 5569,
- "confirmados": 5512,
- "a_confirmar": 57,
+ "confirmados": 5513,
+ "a_confirmar": 56,
  "graus": {
-  "A": 1246,
+  "A": 1247,
   "B": 1695,
   "C": 2571
  },
  "partido_por_prova": {
-  "notícia ou ato": 143,
-  "registro do TSE": 2278,
-  "eleição": 3084,
-  "sem sigla": 7
+  "notícia ou ato": 244,
+  "registro do TSE": 2260,
+  "eleição": 3001,
+  "sem sigla": 8
  },
  "iguais_ao_diario_oficial": {
   "B": [
@@ -30,11 +30,11 @@
   0,
   0
  ],
- "mudancas": 8,
+ "mudancas": 116,
  "sha256": {
-  "mudancas.csv": "2fdb790b604cfa08e6b38fdb7f67d8ec20728298a726c6c5be8a6da5573bb8ba",
-  "prefeitos.csv": "4162b486e69cdfe1ab155abd8d40476db92c0f379f8dfb344a4f7f0fd2f7dacf",
-  "prefeitos.parquet": "e707d7966c5d61d4e51ed05442ab14fcaa00d6f356653c03a5501b921061ce35",
-  "prefeitos.xlsx": "bf3c7a635eb92daa6967247f42cea459898ec917f24698e2589ed88cf0b6346f"
+  "mudancas.csv": "cbbb23e588e5eaf9faf8ff83a26b341c35ff40c55a48a79dbce7bce1974514db",
+  "prefeitos.csv": "90c23f2d4fa064ab3a9c4c40f6e99c08d7fddd1c03576515a8516862f7129c74",
+  "prefeitos.parquet": "d834a583e365623bae904107d725571a9e4d330d51ef90ae92a19e0cf90b306a",
+  "prefeitos.xlsx": "8bc28b26171edeb8968b46f9f358251d7b104443e01834de1efa4a12b7e3d702"
  }
 }
