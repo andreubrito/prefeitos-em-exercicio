@@ -1,6 +1,6 @@
 # Método
 
-Versão 1 do protocolo, de 22/12/2026.
+Versão 2 do protocolo, de 24/12/2026.
 
 No Brasil não há cadastro público, permanente e com data que diga quem é o prefeito hoje. O TSE publica quem foi eleito. As listas de prefeitos encontradas até aqui repetem a eleição de 2024 ou não dizem como tratam as trocas. Esta base responde a outra pergunta: **quem está no cargo na data do retrato, e que prova sustenta isso**.
 
@@ -10,6 +10,8 @@ No Brasil não há cadastro público, permanente e com data que diga quem é o p
 - Cada nome traz grau de prova, fonte, endereço e data.
 - Sem prova suficiente, a linha sai **a confirmar**, sem nome e com o motivo. Nome errado é pior que dúvida.
 - O partido é informação separada, com prova própria. A certeza do nome não passa para o partido.
+- Cada nome traz também o número da última candidatura da pessoa no TSE (`SQ_CANDIDATO`), com o ano do arquivo, o cargo e a data da eleição. Vale a mais nova, a qualquer cargo e com qualquer resultado, em eleição comum ou suplementar. A pessoa é procurada entre os candidatos do próprio município, no cargo que a situação dela indica, e a candidatura seguinte é achada pelo título de eleitor, que não é guardado. Fica vazio só para quem nunca concorreu ou quando o nome está a confirmar.
+- A foto é a do registro dessa mesma candidatura, publicada pelo TSE.
 - A base não traz telefone, e-mail, documento, endereço de pessoa, avaliação política nem apoio a governo.
 
 ## 2. Quem conta como prefeito em exercício
@@ -138,7 +140,7 @@ Crédito mínimo de quem usar a base: nome da base, edição, data do retrato e 
 
 ## 11. Dados pessoais
 
-- A base trata de agentes públicos no exercício do cargo e só guarda nome, nome de urna, cargo, partido e datas, todos já públicos.
+- A base trata de agentes públicos no exercício do cargo e só guarda nome, nome de urna, cargo, partido, número da candidatura, foto do registro e datas, todos já públicos.
 - **Partido é dado pessoal sensível** na Lei Geral de Proteção de Dados (Lei 13.709/2018, art. 5º, II). A mesma lei dispensa o consentimento quando a própria pessoa tornou o dado público, sem afastar os direitos dela (art. 7º, § 4º), e manda respeitar a finalidade e a boa-fé de quem publicou (art. 7º, § 3º). Por isso a base só usa filiação publicada, diz de onde veio e atende a correção.
 - A base nunca usa relação de filiados obtida de outra forma.
 - Diários e sites trazem CPF, telefone e e-mail. Eles não são copiados, nem para rascunho, e a edição é varrida antes de sair.
@@ -148,3 +150,4 @@ Crédito mínimo de quem usar a base: nome da base, edição, data do retrato e 
 | Versão | Data | O que mudou |
 |---|---|---|
 | 1 | 22/12/2026 | Primeira versão |
+| 2 | 24/12/2026 | Entram o número da última candidatura no TSE e a foto do registro |

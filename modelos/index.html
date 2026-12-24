@@ -72,7 +72,7 @@
 
 <section class="larg" id="baixar">
   <h2>Baixar a base inteira</h2>
-  <p class="nota">Edição {{EDICAO}}, com 23 colunas. O endereço de cada arquivo não muda e traz sempre a última edição.</p>
+  <p class="nota">Edição {{EDICAO}}, com {{N_COLUNAS}} colunas. O endereço de cada arquivo não muda e traz sempre a última edição.</p>
   <ul class="arquivos">
     <li><a href="dados/atual/prefeitos.xlsx" download="prefeitos.xlsx"><b>Excel</b><span>Para abrir e filtrar</span><i>{{TAM_XLSX}}</i></a></li>
     <li><a href="dados/atual/prefeitos.csv" download="prefeitos.csv"><b>CSV</b><span>Para R, Python e qualquer programa</span><i>{{TAM_CSV}}</i></a></li>
@@ -82,14 +82,15 @@
     <figure><figcaption>R <button type="button" class="copiar">Copiar</button></figcaption><pre>library(readr)
 prefeitos &lt;- read_csv(
   "{{PAGINA}}/dados/atual/prefeitos.csv",
-  col_types = cols(ibge = "c", desde = "c", partido_data = "c")
+  col_types = cols(ibge = "c", sq_candidato = "c", desde = "c", partido_data = "c")
 )</pre></figure>
     <figure><figcaption>Python <button type="button" class="copiar">Copiar</button></figcaption><pre>import pandas as pd
 prefeitos = pd.read_csv(
     "{{PAGINA}}/dados/atual/prefeitos.csv",
-    dtype={"ibge": str},
+    dtype={"ibge": str, "sq_candidato": str},
 )</pre></figure>
   </div>
+  <p class="nota">A coluna <code>sq_candidato</code> traz o número da última candidatura de cada prefeito no TSE. Com o ano, ela liga a base aos arquivos de votos, bens e candidatos. As fotos ficam na pasta <code>fotos</code> do repositório, com o código do IBGE no nome.</p>
   <p class="nota">As edições anteriores, o dicionário das colunas e a lista do que mudou a cada mês ficam no <a href="{{REPOSITORIO}}">repositório</a>.</p>
 </section>
 
@@ -136,7 +137,7 @@ prefeitos = pd.read_csv(
 
 <footer><div class="larg">
   <p>Dados sob a licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">Creative Commons Atribuição 4.0</a>: qualquer uso, com crédito.</p>
-  <p>Fontes: TSE, CadSUAS (Ministério do Desenvolvimento e Assistência Social), DigiSUS (Ministério da Saúde), diários oficiais dos municípios, sites das prefeituras, <a href="https://www.gdeltproject.org/">GDELT</a>, IBGE e, nos casos lidos, a matéria ou o ato indicado em cada cidade.</p>
+  <p>Fontes: TSE (eleitos, candidaturas e fotos), CadSUAS (Ministério do Desenvolvimento e Assistência Social), DigiSUS (Ministério da Saúde), diários oficiais dos municípios, sites das prefeituras, <a href="https://www.gdeltproject.org/">GDELT</a>, IBGE e, nos casos lidos, a matéria ou o ato indicado em cada cidade.</p>
 </div></footer>
 <script src="pagina/pagina.js"></script>
 </body>

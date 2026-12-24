@@ -3,6 +3,8 @@
 Uso, a partir da raiz do repositório:
   python3 ferramentas/gerar.py --edicao PASTA_DA_EDICAO [--previa PASTA]
 
+  Antes, rode ferramentas/fotos.py com a mesma edição, para as fotos acompanharem as trocas.
+
   --edicao   pasta com prefeitos-em-exercicio-EDICAO.csv, mudancas-EDICAO.csv e edicao.json
   --previa   grava também a página num arquivo só (index-unico.html), que abre sem internet
 
@@ -48,6 +50,10 @@ COLUNAS = [
     ("eleito_em", "date", "Data da eleição."),
     ("vice_da_chapa", "string", "Vice eleito na mesma chapa."),
     ("partido_do_vice", "string", "Partido do vice na data da eleição."),
+    ("sq_candidato", "string", "Número (SQ_CANDIDATO) da última candidatura de quem está no cargo, no registro do TSE, a qualquer cargo e com qualquer resultado. Leia como texto. Vazio quando a pessoa nunca concorreu ou o nome está a confirmar."),
+    ("candidatura_ano", "integer", "Ano do arquivo de candidatos do TSE em que o número está. O número só é único junto com o ano. Eleição suplementar feita depois de 2024 fica no arquivo de 2024."),
+    ("candidatura_cargo", "string", "Cargo que a pessoa disputou nessa candidatura."),
+    ("candidatura_data", "date", "Data dessa eleição."),
 ]
 FONTES = [
     ("Tribunal Superior Eleitoral, dados abertos", "https://dadosabertos.tse.jus.br/"),
@@ -64,6 +70,8 @@ UFS = {"AC": "Acre", "AL": "Alagoas", "AM": "Amazonas", "AP": "Amapá", "BA": "B
        "RO": "Rondônia", "RR": "Roraima", "RS": "Rio Grande do Sul", "SC": "Santa Catarina", "SE": "Sergipe", "SP": "São Paulo", "TO": "Tocantins"}
 MESES = "janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro".split()
 NOMES = [c for c, _, _ in COLUNAS]
+INTEIROS = [c for c, t, _ in COLUNAS if t == "integer"]
+FOTO_PREVIA = (120, 168)     # na página de um arquivo só as fotos vão embutidas, e por isso menores
 
 
 def cam(*p):
@@ -110,9 +118,9 @@ def excel(linhas, projeto, edicao, caminho):
     a.title = "Prefeitos"
     a.append(NOMES)
     for x in linhas:
-        a.append([int(x[c]) if c == "populacao" and x[c] else x[c] or None for c in NOMES])
+        a.append([int(x[c]) if c in INTEIROS and x[c] else x[c] or None for c in NOMES])
     larguras = dict(ibge=10, municipio=26, uf=5, populacao=11, prefeito=36, nome_de_urna=26, situacao=26, desde=12, grau_de_prova=9, conferido_em=12, fontes=40, enderecos=30, motivo_da_duvida=36, partido=16, partido_prova=18, partido_fonte=30,
-                    partido_data=12, partido_endereco=30, eleito=36, partido_do_eleito=16, eleito_em=12, vice_da_chapa=36, partido_do_vice=16)
+                    partido_data=12, partido_endereco=30, eleito=36, partido_do_eleito=16, eleito_em=12, vice_da_chapa=36, partido_do_vice=16, sq_candidato=15, candidatura_ano=10, candidatura_cargo=18, candidatura_data=12)
     for i, c in enumerate(NOMES, 1):
         z = a.cell(1, i)
         z.font, z.fill, z.alignment = Font(name="Arial", size=10, bold=True, color="FFFFFF"), PatternFill("solid", fgColor="0A6B7E"), Alignment(vertical="center")
@@ -138,7 +146,32 @@ def parquet(origem, destino):
     duckdb.sql(f"COPY (SELECT * FROM read_csv({lit(origem)}, header=true, delim=',', quote='\"', escape='\"', columns={json.dumps(tipos)})) TO {lit(destino)} (FORMAT parquet, COMPRESSION zstd)")
 
 
-def da_pagina(linhas, edicao, projeto, mudancas, tamanhos):
+def fotos_prontas(linhas):
+    """Cidades com a foto da mesma candidatura que a edição traz: foto de quem já saiu não vai para a página."""
+    arq = cam("fotos", "origem.csv")
+    if not os.path.exists(arq):
+        return set()
+    with open(arq, encoding="utf-8", newline="") as f:
+        de = {x["ibge"]: (x["candidatura_ano"], x["sq_candidato"]) for x in csv.DictReader(f)}
+    return {x["ibge"] for x in linhas if x["sq_candidato"] and de.get(x["ibge"]) == (x["candidatura_ano"], x["sq_candidato"]) and os.path.exists(cam("fotos", x["ibge"] + ".jpg"))}
+
+
+def fotos_embutidas(ids):
+    """{ibge: foto em AVIF, base64} para a página de um arquivo só."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    from PIL import Image
+
+    def uma(i):
+        with Image.open(cam("fotos", i + ".jpg")) as im:
+            f = io.BytesIO()
+            im.resize(FOTO_PREVIA, Image.Resampling.LANCZOS).save(f, "AVIF", quality=42, speed=6)
+        return i, base64.b64encode(f.getvalue()).decode()
+    with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+        return dict(ex.map(uma, sorted(ids)))
+
+
+def da_pagina(linhas, edicao, projeto, mudancas, tamanhos, com_foto):
     """O mínimo para a página, com fontes e endereços repetidos guardados uma vez só."""
     tab, pos = [], {}
 
@@ -155,11 +188,13 @@ def da_pagina(linhas, edicao, projeto, mudancas, tamanhos):
             m = re.match(r"(.*) \((\d{4}-\d\d(?:-\d\d)?)\)$", n)
             fontes.append([t(m[1] if m else n), m[2] if m else "", t(e)])
         saida.append([x["ibge"], x["municipio"], x["uf"], int(x["populacao"] or 0), x["prefeito"], x["nome_de_urna"], t(x["situacao"]), x["desde"], x["grau_de_prova"], x["conferido_em"], fontes, x["motivo_da_duvida"],
-                      x["partido"], t(x["partido_prova"]), t(x["partido_fonte"]), x["partido_data"], t(x["partido_endereco"]), x["eleito"], x["partido_do_eleito"], x["eleito_em"]])
+                      x["partido"], t(x["partido_prova"]), t(x["partido_fonte"]), x["partido_data"], t(x["partido_endereco"]), x["eleito"], x["partido_do_eleito"], x["eleito_em"],
+                      x["sq_candidato"], int(x["candidatura_ano"] or 0), t(x["candidatura_cargo"]), t(x["candidatura_data"]), int(x["ibge"] in com_foto)])
     c = edicao["cobertura"]
     return {"edicao": edicao["edicao"], "retrato_de": edicao["retrato_de"], "aberto": projeto["aberto"], "cobertura": {k: c[k] for k in ("municipios", "confirmados", "a_confirmar", "graus", "partidos_por", "diarios_graus", "fora_do_eleito")},
             "mudancas": len(mudancas), "tamanhos": tamanhos, "ufs": UFS, "textos": tab,
-            "campos": ["ibge", "municipio", "uf", "populacao", "prefeito", "urna", "situacao", "desde", "grau", "conferido", "fontes", "motivo", "partido", "prova", "partido_fonte", "partido_data", "partido_url", "eleito", "eleito_partido", "eleito_em"],
+            "campos": ["ibge", "municipio", "uf", "populacao", "prefeito", "urna", "situacao", "desde", "grau", "conferido", "fontes", "motivo", "partido", "prova", "partido_fonte", "partido_data", "partido_url", "eleito", "eleito_partido", "eleito_em",
+                       "sq", "cand_ano", "cand_cargo", "cand_data", "foto"],
             "linhas": saida}
 
 
@@ -226,6 +261,7 @@ def main():
         f"license: {pj['licenca']}", f"repository-code: \"https://github.com/{pj['repositorio']}\"", f"url: \"{pj['pagina']}\"", f"doi: {pj['doi']}" if pj["doi"] else "") if x]) + "\n")
 
     # 3. apresentação e página
+    com_foto = fotos_prontas(linhas)
     p = resumo["partido_por_prova"]
     iguais, total = (sum(c["diarios_graus"].get(g, [0, 0])[i] for g in "BC") for i in (0, 1))
     ano, mes = nome[:4], int(nome[5:7])
@@ -244,14 +280,14 @@ def main():
         "DIARIO_B": "{} de {}".format(*map(mil, c["diarios_graus"].get("B", [0, 0]))), "DIARIO_C": "{} de {}".format(*map(mil, c["diarios_graus"].get("C", [0, 0]))), "IGUAIS": mil(iguais), "COMPARADOS": mil(total),
         "PCT_IGUAIS": pct(iguais, total), "P_LIDO": mil(p["notícia ou ato"]), "P_TSE": mil(p["registro do TSE"]), "P_ELEICAO": mil(p["eleição"]), "P_NENHUM": mil(p["sem sigla"]), "PCT_ELEICAO": pct(p["eleição"], c["municipios"]),
         "PAGINA": pj["pagina"], "REPOSITORIO": f"https://github.com/{pj['repositorio']}", "CITACAO": cita, "CORRECAO": correcao, "TAM_CSV": tamanhos["csv"], "TAM_XLSX": tamanhos["xlsx"], "TAM_PARQUET": tamanhos["parquet"], "DESCRICAO": descricao,
-        "AVISO": "" if pj["aberto"] else "Versão de teste, ainda não aberta ao público.", "COLUNAS": "\n".join(f"| `{n}` | {d} |" for n, _, d in COLUNAS), "JSONLD": json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c"),
+        "N_COLUNAS": str(len(COLUNAS)), "FOTOS": mil(len(com_foto)), "AVISO": "" if pj["aberto"] else "Versão de teste, ainda não aberta ao público.", "COLUNAS": "\n".join(f"| `{n}` | {d} |" for n, _, d in COLUNAS), "JSONLD": json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c"),
         "ROBOS": "" if pj["aberto"] else '<meta name="robots" content="noindex">'}
     for modelo in ("README.md", "index.html"):
         with open(cam("modelos", modelo), encoding="utf-8") as f:
             s = f.read()
         s = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: valores[m[1]], s)
         gravar(cam(modelo), re.sub(r"\n{3,}", "\n\n", s))
-    dados = json.dumps(da_pagina(linhas, ed, pj, mudancas, tamanhos), ensure_ascii=False, separators=(",", ":"))
+    dados = json.dumps(da_pagina(linhas, ed, pj, mudancas, tamanhos, com_foto), ensure_ascii=False, separators=(",", ":"))
     gravar(cam("pagina", "dados.json"), dados)
 
     # 4. a mesma página num arquivo só
@@ -264,12 +300,13 @@ def main():
         with open(cam("pagina", "pagina.js"), encoding="utf-8") as f:
             js = f.read()
         s = s.replace('<link rel="stylesheet" href="pagina/estilo.css">', f"<style>{css}</style>")
-        s = s.replace('<script src="pagina/pagina.js"></script>', '<script type="application/json" id="dados">' + dados.replace("<", "\\u003c") + f"</script>\n<script>{js}</script>")
+        fotos = json.dumps(fotos_embutidas(com_foto), separators=(",", ":"))
+        s = s.replace('<script src="pagina/pagina.js"></script>', f'<script type="application/json" id="fotos">{fotos}</script>\n' + '<script type="application/json" id="dados">' + dados.replace("<", "\\u003c") + f"</script>\n<script>{js}</script>")
         tipo = {"csv": "text/csv", "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "parquet": "application/octet-stream"}
         for e, m in tipo.items():
             s = s.replace(f'href="dados/atual/prefeitos.{e}"', f'href="data:{m};base64,{b64(os.path.join(atual, "prefeitos." + e))}"')
         gravar(os.path.join(a.previa, "index-unico.html"), s)
-    print(f"Edição {nome}: {len(linhas)} municípios, {len(mudancas)} mudanças. Tamanhos: {tamanhos}. Página: {tam(len(dados.encode()))}")
+    print(f"Edição {nome}: {len(linhas)} municípios, {len(mudancas)} mudanças. Tamanhos: {tamanhos}. Página: {tam(len(dados.encode()))}. Fotos: {len(com_foto)}")
 
 
 if __name__ == "__main__":

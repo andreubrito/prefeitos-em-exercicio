@@ -61,7 +61,7 @@
    "format": "csv",
    "mediatype": "text/csv",
    "encoding": "utf-8",
-   "bytes": 2132785,
+   "bytes": 2341896,
    "schema": {
     "fields": [
      {
@@ -178,6 +178,26 @@
       "name": "partido_do_vice",
       "type": "string",
       "description": "Partido do vice na data da eleição."
+     },
+     {
+      "name": "sq_candidato",
+      "type": "string",
+      "description": "Número (SQ_CANDIDATO) da última candidatura de quem está no cargo, no registro do TSE, a qualquer cargo e com qualquer resultado. Leia como texto. Vazio quando a pessoa nunca concorreu ou o nome está a confirmar."
+     },
+     {
+      "name": "candidatura_ano",
+      "type": "integer",
+      "description": "Ano do arquivo de candidatos do TSE em que o número está. O número só é único junto com o ano. Eleição suplementar feita depois de 2024 fica no arquivo de 2024."
+     },
+     {
+      "name": "candidatura_cargo",
+      "type": "string",
+      "description": "Cargo que a pessoa disputou nessa candidatura."
+     },
+     {
+      "name": "candidatura_data",
+      "type": "date",
+      "description": "Data dessa eleição."
      }
     ],
     "primaryKey": "ibge",

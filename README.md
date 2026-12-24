@@ -14,9 +14,9 @@ Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercic
 
 | Formato | Arquivo | Tamanho |
 |---|---|---|
-| CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | 2,0 MB |
-| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 767 KB |
-| Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 363 KB |
+| CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | 2,2 MB |
+| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 891 KB |
+| Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 390 KB |
 
 O endereço dos três não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
 
@@ -26,7 +26,7 @@ O endereço dos três não muda e traz sempre a última edição. As anteriores 
 library(readr)
 prefeitos <- read_csv(
   "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.csv",
-  col_types = cols(ibge = "c", desde = "c", partido_data = "c")
+  col_types = cols(ibge = "c", sq_candidato = "c", desde = "c", partido_data = "c")
 )
 ```
 
@@ -36,11 +36,19 @@ prefeitos <- read_csv(
 import pandas as pd
 prefeitos = pd.read_csv(
     "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.csv",
-    dtype={"ibge": str},
+    dtype={"ibge": str, "sq_candidato": str},
 )
 ```
 
-O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE deve ser lido como texto. Exemplos completos, com as contas mais comuns, estão em [`exemplos`](exemplos).
+O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE e o número da candidatura devem ser lidos como texto. Exemplos completos, com as contas mais comuns, estão em [`exemplos`](exemplos).
+
+## Juntar com os arquivos do TSE
+
+`sq_candidato` é o número da última candidatura de quem está no cargo. Ele só é único dentro do arquivo de um ano: junte sempre por `candidatura_ano` e `sq_candidato`, que correspondem a `ANO_ELEICAO` e `SQ_CANDIDATO` nos arquivos de [candidatos, bens e votos do TSE](https://dadosabertos.tse.jus.br/). Eleição suplementar feita depois de 2024 está no arquivo de 2024.
+
+## Fotos
+
+A pasta [`fotos`](fotos) tem 5.512 fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
 
 ## Antes de usar
 
@@ -95,6 +103,10 @@ A última coluna refaz a conta sem os diários, só com os cadastros, e compara 
 | `eleito_em` | Data da eleição. |
 | `vice_da_chapa` | Vice eleito na mesma chapa. |
 | `partido_do_vice` | Partido do vice na data da eleição. |
+| `sq_candidato` | Número (SQ_CANDIDATO) da última candidatura de quem está no cargo, no registro do TSE, a qualquer cargo e com qualquer resultado. Leia como texto. Vazio quando a pessoa nunca concorreu ou o nome está a confirmar. |
+| `candidatura_ano` | Ano do arquivo de candidatos do TSE em que o número está. O número só é único junto com o ano. Eleição suplementar feita depois de 2024 fica no arquivo de 2024. |
+| `candidatura_cargo` | Cargo que a pessoa disputou nessa candidatura. |
+| `candidatura_data` | Data dessa eleição. |
 
 A mesma lista está em [`dados/dicionario.csv`](dados/dicionario.csv) e, para programas, em [`datapackage.json`](datapackage.json).
 
@@ -108,7 +120,7 @@ O endereço para correções será definido antes da abertura. Com prova, a corr
 
 ## Licença e fontes
 
-Os dados estão sob a licença [Creative Commons Atribuição 4.0](LICENSE): qualquer uso é permitido, com crédito. As fontes são o Tribunal Superior Eleitoral, o CadSUAS (Ministério do Desenvolvimento e Assistência Social), o DigiSUS (Ministério da Saúde), os diários oficiais dos municípios, os sites das prefeituras, a lista de notícias do [GDELT](https://www.gdeltproject.org/), o IBGE e, em cada caso lido, a matéria ou o ato indicado na linha.
+Os dados estão sob a licença [Creative Commons Atribuição 4.0](LICENSE): qualquer uso é permitido, com crédito. As fontes são o Tribunal Superior Eleitoral (eleitos, candidaturas e fotos), o CadSUAS (Ministério do Desenvolvimento e Assistência Social), o DigiSUS (Ministério da Saúde), os diários oficiais dos municípios, os sites das prefeituras, a lista de notícias do [GDELT](https://www.gdeltproject.org/), o IBGE e, em cada caso lido, a matéria ou o ato indicado na linha.
 
 A base não traz telefone, e-mail, documento, endereço de pessoa nem avaliação política.
 

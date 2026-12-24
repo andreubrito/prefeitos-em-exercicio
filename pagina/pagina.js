@@ -14,6 +14,8 @@
   let D, L = [], porIbge = {}, pag = 0, ordem = ['populacao', -1], escolhida = '';
 
   const nome = x => x.urna || x.prefeito;
+  const juntas = $('fotos') && JSON.parse($('fotos').textContent);      // na versão de um arquivo só, as fotos vêm embutidas
+  const foto = (x, classe, preguica) => x.foto ? `<img class="${classe}" src="${juntas ? 'data:image/avif;base64,' + juntas[x.ibge] : `fotos/${x.ibge}.jpg`}" width="161" height="225" alt="${classe === 'retrato' ? 'Foto de ' + esc(nome(x)) : ''}"${preguica ? ' loading="lazy" decoding="async"' : ''}>` : '';
   const situacao = x => x.situacao + (x.situacao === ELEITO ? ', no cargo desde 01/01/2025' : x.desde ? `, desde ${br(x.desde)}` : '');
 
   function ficha(x) {
@@ -27,9 +29,10 @@
       linhas.push([x.fontes.length > 1 ? 'Fontes do nome' : 'Fonte do nome', `<ul>${x.fontes.map(f => `<li>${link(f[2], f[0])}${f[1] ? `<small>${br(f[1])}</small>` : ''}</li>`).join('')}</ul>`]);
     }
     if (x.situacao !== ELEITO) linhas.push(['Venceu a eleição', eleito]);
+    if (x.sq) linhas.push(['Última candidatura', `${esc(x.cand_cargo[0].toUpperCase() + x.cand_cargo.slice(1))}, eleição de ${br(x.cand_data)}<small>SQ_CANDIDATO ${esc(x.sq)}, arquivo de ${x.cand_ano} do TSE</small>`]);
     $('ficha').innerHTML = `<p class="onde"><span>${esc(x.municipio)}, ${esc(D.ufs[x.uf] === x.municipio ? x.uf : D.ufs[x.uf])}</span><span>${mil(x.populacao)} habitantes</span></p>` +
       (x.situacao === DUVIDA ? `<h2>A confirmar</h2><p class="civil">Não há prova suficiente de quem está no cargo.</p><p class="duvida">${esc(x.motivo)}</p>`
-        : `<h2>${esc(nome(x))}</h2>${x.urna && limpo(x.urna) !== limpo(x.prefeito) ? `<p class="civil">${esc(x.prefeito)}</p>` : ''}<p class="sit">${esc(situacao(x)[0].toUpperCase() + situacao(x).slice(1))}</p>`) +
+        : `<div class="quem">${foto(x, 'retrato')}<div><h2>${esc(nome(x))}</h2>${x.urna && limpo(x.urna) !== limpo(x.prefeito) ? `<p class="civil">${esc(x.prefeito)}</p>` : ''}<p class="sit">${esc(situacao(x)[0].toUpperCase() + situacao(x).slice(1))}</p></div></div>`) +
       `<dl>${linhas.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`;
   }
 
@@ -72,15 +75,15 @@
     pag = Math.min(Math.max(pag, 0), n - 1);
     $('conta').textContent = r.length === 1 ? '1 cidade' : `${mil(r.length)} cidades`;
     $('csv').disabled = !r.length;
-    $('tabela').tBodies[0].innerHTML = r.slice(pag * POR, pag * POR + POR).map(x => `<tr><td><a href="?cidade=${x.ibge}" data-c="${x.ibge}">${esc(x.municipio)}, ${x.uf}</a></td><td>${x.situacao === DUVIDA ? '<span class="aconf">A confirmar</span>' : esc(nome(x))}</td><td>${x.situacao === DUVIDA ? `<small>${esc(x.motivo)}</small>` : esc(x.situacao) + (x.desde ? `<small>desde ${br(x.desde)}</small>` : '')}</td><td>${x.situacao === DUVIDA ? '' : `${esc(partido(x.partido)) || 'sem sigla'}<small>${esc(x.prova || x.partido_fonte)}</small>`}</td><td>${x.grau ? 'grau ' + x.grau : ''}</td><td>${br(x.conferido)}</td></tr>`).join('') || '<tr><td colspan="6">Nenhuma cidade com esses filtros.</td></tr>';
+    $('tabela').tBodies[0].innerHTML = r.slice(pag * POR, pag * POR + POR).map(x => `<tr><td><a href="?cidade=${x.ibge}" data-c="${x.ibge}">${esc(x.municipio)}, ${x.uf}</a></td><td>${x.situacao === DUVIDA ? '<span class="aconf">A confirmar</span>' : `<span class="pes">${foto(x, 'mini', true)}<span>${esc(nome(x))}</span></span>`}</td><td>${x.situacao === DUVIDA ? `<small>${esc(x.motivo)}</small>` : esc(x.situacao) + (x.desde ? `<small>desde ${br(x.desde)}</small>` : '')}</td><td>${x.situacao === DUVIDA ? '' : `${esc(partido(x.partido)) || 'sem sigla'}<small>${esc(x.prova || x.partido_fonte)}</small>`}</td><td>${x.grau ? 'grau ' + x.grau : ''}</td><td>${br(x.conferido)}</td></tr>`).join('') || '<tr><td colspan="6">Nenhuma cidade com esses filtros.</td></tr>';
     $('pagina').textContent = `${pag + 1} de ${mil(n)}`;
     $('antes').disabled = pag === 0;
     $('depois').disabled = pag >= n - 1;
     document.querySelectorAll('#tabela thead button').forEach(b => { const th = b.parentNode; b.dataset.o === ordem[0] ? th.setAttribute('aria-sort', ordem[1] > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'); });
   }
   function baixar() {
-    const cols = ['ibge', 'municipio', 'uf', 'populacao', 'prefeito', 'nome_de_urna', 'situacao', 'desde', 'grau_de_prova', 'conferido_em', 'fontes', 'enderecos', 'motivo_da_duvida', 'partido', 'partido_prova', 'partido_fonte', 'partido_data', 'partido_endereco', 'eleito', 'partido_do_eleito', 'eleito_em'];
-    const linha = x => [x.ibge, x.municipio, x.uf, x.populacao, x.prefeito, x.urna, x.situacao, x.desde, x.grau, x.conferido, x.fontes.map(f => f[0] + (f[1] ? ` (${f[1]})` : '')).join(' | '), x.fontes.map(f => f[2]).join(' | '), x.motivo, x.partido, x.prova, x.partido_fonte, x.partido_data, x.partido_url, x.eleito, x.eleito_partido, x.eleito_em];
+    const cols = ['ibge', 'municipio', 'uf', 'populacao', 'prefeito', 'nome_de_urna', 'situacao', 'desde', 'grau_de_prova', 'conferido_em', 'fontes', 'enderecos', 'motivo_da_duvida', 'partido', 'partido_prova', 'partido_fonte', 'partido_data', 'partido_endereco', 'eleito', 'partido_do_eleito', 'eleito_em', 'sq_candidato', 'candidatura_ano', 'candidatura_cargo', 'candidatura_data'];
+    const linha = x => [x.ibge, x.municipio, x.uf, x.populacao, x.prefeito, x.urna, x.situacao, x.desde, x.grau, x.conferido, x.fontes.map(f => f[0] + (f[1] ? ` (${f[1]})` : '')).join(' | '), x.fontes.map(f => f[2]).join(' | '), x.motivo, x.partido, x.prova, x.partido_fonte, x.partido_data, x.partido_url, x.eleito, x.eleito_partido, x.eleito_em, x.sq, x.cand_ano || '', x.cand_cargo, x.cand_data];
     const campo = v => /[",\n]/.test(v = String(v ?? '')) ? `"${v.replace(/"/g, '""')}"` : v;
     guardar(new Blob(['\ufeff' + [cols, ...filtradas().map(linha)].map(l => l.map(campo).join(',')).join('\n') + '\n'], { type: 'text/csv' }), `prefeitos-${D.edicao}-selecao.csv`);
   }
@@ -162,7 +165,7 @@
     const t = i => d.textos[i];
     L = d.linhas.map(l => {
       const x = Object.fromEntries(d.campos.map((c, i) => [c, l[i]]));
-      for (const c of ['situacao', 'prova', 'partido_fonte', 'partido_url']) x[c] = t(x[c]);
+      for (const c of ['situacao', 'prova', 'partido_fonte', 'partido_url', 'cand_cargo', 'cand_data']) x[c] = t(x[c]);
       x.fontes = x.fontes.map(f => [t(f[0]), f[1], t(f[2])]);
       x.kc = limpo(x.municipio);
       x.kn = limpo(`${x.prefeito} ${x.urna}`);

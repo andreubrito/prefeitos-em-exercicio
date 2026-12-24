@@ -4,7 +4,7 @@ import sys
 import pandas as pd
 
 ENDERECO = "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.csv"
-prefeitos = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else ENDERECO, dtype={"ibge": str})
+prefeitos = pd.read_csv(sys.argv[1] if len(sys.argv) > 1 else ENDERECO, dtype={"ibge": str, "sq_candidato": str})
 certos = prefeitos[prefeitos["situacao"] != "a confirmar"]
 
 # 1. Quantas cidades estão confirmadas, por grau de prova

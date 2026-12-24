@@ -26,7 +26,7 @@ O endereço dos três não muda e traz sempre a última edição. As anteriores 
 library(readr)
 prefeitos <- read_csv(
   "{{PAGINA}}/dados/atual/prefeitos.csv",
-  col_types = cols(ibge = "c", desde = "c", partido_data = "c")
+  col_types = cols(ibge = "c", sq_candidato = "c", desde = "c", partido_data = "c")
 )
 ```
 
@@ -36,11 +36,19 @@ prefeitos <- read_csv(
 import pandas as pd
 prefeitos = pd.read_csv(
     "{{PAGINA}}/dados/atual/prefeitos.csv",
-    dtype={"ibge": str},
+    dtype={"ibge": str, "sq_candidato": str},
 )
 ```
 
-O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE deve ser lido como texto. Exemplos completos, com as contas mais comuns, estão em [`exemplos`](exemplos).
+O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE e o número da candidatura devem ser lidos como texto. Exemplos completos, com as contas mais comuns, estão em [`exemplos`](exemplos).
+
+## Juntar com os arquivos do TSE
+
+`sq_candidato` é o número da última candidatura de quem está no cargo. Ele só é único dentro do arquivo de um ano: junte sempre por `candidatura_ano` e `sq_candidato`, que correspondem a `ANO_ELEICAO` e `SQ_CANDIDATO` nos arquivos de [candidatos, bens e votos do TSE](https://dadosabertos.tse.jus.br/). Eleição suplementar feita depois de 2024 está no arquivo de 2024.
+
+## Fotos
+
+A pasta [`fotos`](fotos) tem {{FOTOS}} fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
 
 ## Antes de usar
 
@@ -86,7 +94,7 @@ A mesma lista está em [`dados/dicionario.csv`](dados/dicionario.csv) e, para pr
 
 ## Licença e fontes
 
-Os dados estão sob a licença [Creative Commons Atribuição 4.0](LICENSE): qualquer uso é permitido, com crédito. As fontes são o Tribunal Superior Eleitoral, o CadSUAS (Ministério do Desenvolvimento e Assistência Social), o DigiSUS (Ministério da Saúde), os diários oficiais dos municípios, os sites das prefeituras, a lista de notícias do [GDELT](https://www.gdeltproject.org/), o IBGE e, em cada caso lido, a matéria ou o ato indicado na linha.
+Os dados estão sob a licença [Creative Commons Atribuição 4.0](LICENSE): qualquer uso é permitido, com crédito. As fontes são o Tribunal Superior Eleitoral (eleitos, candidaturas e fotos), o CadSUAS (Ministério do Desenvolvimento e Assistência Social), o DigiSUS (Ministério da Saúde), os diários oficiais dos municípios, os sites das prefeituras, a lista de notícias do [GDELT](https://www.gdeltproject.org/), o IBGE e, em cada caso lido, a matéria ou o ato indicado na linha.
 
 A base não traz telefone, e-mail, documento, endereço de pessoa nem avaliação política.
 

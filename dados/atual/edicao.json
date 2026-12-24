@@ -33,8 +33,8 @@
  "mudancas": 8,
  "sha256": {
   "mudancas.csv": "2fdb790b604cfa08e6b38fdb7f67d8ec20728298a726c6c5be8a6da5573bb8ba",
-  "prefeitos.csv": "6a739c7b36a001c7dba82583e779909c30faa717229b67941450727861adc071",
-  "prefeitos.parquet": "b0eea8d5d73267a63459a7de8beaac7e66ebe7243d6bfa18ab42370eb71b8cfa",
-  "prefeitos.xlsx": "98947115fcd8181c2d5e57dcdcbb7f897ce7119823ced460c90e06dc1e87acbf"
+  "prefeitos.csv": "4162b486e69cdfe1ab155abd8d40476db92c0f379f8dfb344a4f7f0fd2f7dacf",
+  "prefeitos.parquet": "e707d7966c5d61d4e51ed05442ab14fcaa00d6f356653c03a5501b921061ce35",
+  "prefeitos.xlsx": "bf3c7a635eb92daa6967247f42cea459898ec917f24698e2589ed88cf0b6346f"
  }
 }
