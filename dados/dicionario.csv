@@ -13,9 +13,9 @@ fontes,string,"O que confirma o nome, com a data de cada fonte, separados por ""
 enderecos,string,"Endereço de cada fonte, na mesma ordem."
 motivo_da_duvida,string,Por que o nome está a confirmar.
 partido,string,Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova.
-partido_prova,string,"De onde vem a sigla. ""notícia ou ato"": filiação publicada, com endereço. ""registro do TSE"": posto de direção no partido, contribuição como filiado ou candidatura em 2026, segundo o TSE. ""eleição"": sigla em que concorreu, que pode ter mudado."
+partido_prova,string,"De onde vem a sigla. ""notícia ou ato"": filiação publicada, com endereço. ""registro do TSE"": lista de filiados, posto de direção no partido, contribuição como filiado ou candidatura em 2026; partido_fonte diz qual. ""eleição"": sigla em que concorreu, que pode ter mudado."
 partido_fonte,string,Quem informou a sigla.
-partido_data,string,Data da fonte da sigla.
+partido_data,string,"Data da prova da sigla: publicação da notícia, data da lista de filiados, posse no posto, última contribuição ou eleição."
 partido_endereco,string,Endereço da notícia ou do ato de filiação.
 partido_duvida,string,"Aviso de que a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. Traz a fonte e a data. Vazia nos demais casos."
 eleito,string,"Quem venceu a última eleição para prefeito, segundo o TSE."

@@ -24,7 +24,7 @@
     if (x.situacao !== DUVIDA) {
       const p = x.partido ? esc(partido(x.partido)) : 'Sem sigla atual conhecida';
       const de = x.prova === 'registro do TSE' ? x.partido_fonte : PROVAS[x.prova] || x.prova || x.partido_fonte;
-      linhas.push(['Partido', `${p}<small>${x.partido_url ? link(x.partido_url, x.partido_fonte || de) : esc(de)}${x.partido_data ? ', ' + br(x.partido_data) : ''}</small>${x.duvida ? `<small class="outra">${esc(x.duvida)}</small>` : ''}`]);
+      linhas.push(['Partido', `${p}<small>${x.partido_url ? link(x.partido_url, x.partido_fonte || de) : esc(de)}${x.partido_data && !de.includes(br(x.partido_data)) ? ', ' + br(x.partido_data) : ''}</small>${x.duvida ? `<small class="outra">${esc(x.duvida)}</small>` : ''}`]);
       linhas.push(['Grau de prova', `${esc(x.grau)}<small>${esc(GRAUS[x.grau])}</small>`]);
       linhas.push([x.fontes.length > 1 ? 'Fontes do nome' : 'Fonte do nome', `<ul>${x.fontes.map(f => `<li>${link(f[2], f[0])}${f[1] ? `<small>${br(f[1])}</small>` : ''}</li>`).join('')}</ul>`]);
     }

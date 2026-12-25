@@ -4,8 +4,8 @@ type: dataset
 title: "Prefeitos em exercício no Brasil"
 authors:
   - name: "André Brito"
-version: "2026-12-r2"
-date-released: "2026-12-24"
+version: "2026-12-r3"
+date-released: "2026-12-25"
 license: CC-BY-4.0
 repository-code: "https://github.com/andreubrito/prefeitos-em-exercicio"
 url: "https://andreubrito.github.io/prefeitos-em-exercicio"

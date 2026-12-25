@@ -2,8 +2,8 @@
  "name": "prefeitos-em-exercicio",
  "title": "Prefeitos em exercício no Brasil",
  "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.",
- "version": "2026-12-r2",
- "created": "2026-12-24",
+ "version": "2026-12-r3",
+ "created": "2026-12-25",
  "homepage": "https://andreubrito.github.io/prefeitos-em-exercicio",
  "keywords": [
   "prefeitos",
@@ -27,6 +27,10 @@
   {
    "title": "Tribunal Superior Eleitoral, dados abertos",
    "path": "https://dadosabertos.tse.jus.br/"
+  },
+  {
+   "title": "Lista de filiados do TSE, na cópia publicada pela Base dos Dados",
+   "path": "https://basedosdados.org/dataset/e68b1cfd-ca29-4bdc-b687-424d9c59760e"
   },
   {
    "title": "CadSUAS, Ministério do Desenvolvimento e Assistência Social",
@@ -61,7 +65,7 @@
    "format": "csv",
    "mediatype": "text/csv",
    "encoding": "utf-8",
-   "bytes": 2418858,
+   "bytes": 2527862,
    "schema": {
     "fields": [
      {
@@ -137,7 +141,7 @@
      {
       "name": "partido_prova",
       "type": "string",
-      "description": "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": posto de direção no partido, contribuição como filiado ou candidatura em 2026, segundo o TSE. \"eleição\": sigla em que concorreu, que pode ter mudado."
+      "description": "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": lista de filiados, posto de direção no partido, contribuição como filiado ou candidatura em 2026; partido_fonte diz qual. \"eleição\": sigla em que concorreu, que pode ter mudado."
      },
      {
       "name": "partido_fonte",
@@ -147,7 +151,7 @@
      {
       "name": "partido_data",
       "type": "string",
-      "description": "Data da fonte da sigla."
+      "description": "Data da prova da sigla: publicação da notícia, data da lista de filiados, posse no posto, última contribuição ou eleição."
      },
      {
       "name": "partido_endereco",
@@ -206,6 +210,151 @@
      }
     ],
     "primaryKey": "ibge",
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "trocas",
+   "path": "dados/atual/trocas.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 69573,
+   "schema": {
+    "fields": [
+     {
+      "name": "ibge",
+      "type": "string",
+      "description": "Código do município no IBGE, com sete dígitos. Leia como texto."
+     },
+     {
+      "name": "municipio",
+      "type": "string",
+      "description": "Nome do município, segundo o IBGE."
+     },
+     {
+      "name": "uf",
+      "type": "string",
+      "description": "Sigla do estado."
+     },
+     {
+      "name": "populacao",
+      "type": "integer",
+      "description": "População estimada pelo IBGE."
+     },
+     {
+      "name": "eleito",
+      "type": "string",
+      "description": "Quem venceu a última eleição para prefeito, segundo o TSE."
+     },
+     {
+      "name": "partido_do_eleito",
+      "type": "string",
+      "description": "Partido do eleito na data da eleição."
+     },
+     {
+      "name": "eleito_em",
+      "type": "date",
+      "description": "Data da eleição."
+     },
+     {
+      "name": "prefeito",
+      "type": "string",
+      "description": "Nome completo de quem está no cargo. Vazio quando a situação é \"a confirmar\"."
+     },
+     {
+      "name": "partido",
+      "type": "string",
+      "description": "Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova."
+     },
+     {
+      "name": "partido_prova",
+      "type": "string",
+      "description": "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": lista de filiados, posto de direção no partido, contribuição como filiado ou candidatura em 2026; partido_fonte diz qual. \"eleição\": sigla em que concorreu, que pode ter mudado."
+     },
+     {
+      "name": "situacao",
+      "type": "string",
+      "description": "Como chegou ao cargo: eleito em 2024, eleito em eleição suplementar, vice que assumiu, vice em exercício, interino, assumiu o cargo ou a confirmar."
+     },
+     {
+      "name": "desde",
+      "type": "string",
+      "description": "Data (AAAA-MM-DD) ou mês (AAAA-MM) da posse, quando a fonte informa. Vazio para quem está no cargo desde 01/01/2025 e quando nenhuma fonte diz."
+     },
+     {
+      "name": "grau_de_prova",
+      "type": "string",
+      "description": "A: ato assinado no diário oficial, ou notícia ou ato lido, com data. B: dois cadastros públicos ou mais com o mesmo nome. C: um cadastro só. Vazio: a confirmar."
+     },
+     {
+      "name": "conferido_em",
+      "type": "date",
+      "description": "Data da prova mais nova."
+     },
+     {
+      "name": "fontes",
+      "type": "string",
+      "description": "O que confirma o nome, com a data de cada fonte, separados por \" | \"."
+     },
+     {
+      "name": "enderecos",
+      "type": "string",
+      "description": "Endereço de cada fonte, na mesma ordem."
+     }
+    ],
+    "primaryKey": "ibge",
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "partidos",
+   "path": "dados/atual/partidos.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 7079,
+   "schema": {
+    "fields": [
+     {
+      "name": "uf",
+      "type": "string",
+      "description": "Sigla do estado."
+     },
+     {
+      "name": "partido",
+      "type": "string",
+      "description": "Sigla do partido de quem está no cargo. Vazia quando a sigla não foi encontrada."
+     },
+     {
+      "name": "prefeitos",
+      "type": "integer",
+      "description": "Cidades governadas por alguém do partido, só com nome confirmado."
+     },
+     {
+      "name": "com_prova_atual",
+      "type": "integer",
+      "description": "Dessas, em quantas a sigla vem de notícia, ato ou registro do TSE. Nas demais, só da eleição."
+     },
+     {
+      "name": "com_aviso",
+      "type": "integer",
+      "description": "Dessas, em quantas há aviso de que a sigla pode ser outra."
+     },
+     {
+      "name": "populacao",
+      "type": "integer",
+      "description": "População somada dessas cidades, estimada pelo IBGE."
+     }
+    ],
+    "primaryKey": [
+     "uf",
+     "partido"
+    ],
     "missingValues": [
      ""
     ]
