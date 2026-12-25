@@ -2,7 +2,7 @@
  "name": "prefeitos-em-exercicio",
  "title": "Prefeitos em exercício no Brasil",
  "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.",
- "version": "2026-12-r1",
+ "version": "2026-12-r2",
  "created": "2026-12-24",
  "homepage": "https://andreubrito.github.io/prefeitos-em-exercicio",
  "keywords": [
@@ -61,7 +61,7 @@
    "format": "csv",
    "mediatype": "text/csv",
    "encoding": "utf-8",
-   "bytes": 2355341,
+   "bytes": 2418858,
    "schema": {
     "fields": [
      {
@@ -137,7 +137,7 @@
      {
       "name": "partido_prova",
       "type": "string",
-      "description": "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": a pessoa dirige o partido na cidade, no estado ou no país. \"eleição\": sigla em que concorreu, que pode ter mudado."
+      "description": "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": posto de direção no partido, contribuição como filiado ou candidatura em 2026, segundo o TSE. \"eleição\": sigla em que concorreu, que pode ter mudado."
      },
      {
       "name": "partido_fonte",
@@ -153,6 +153,11 @@
       "name": "partido_endereco",
       "type": "string",
       "description": "Endereço da notícia ou do ato de filiação."
+     },
+     {
+      "name": "partido_duvida",
+      "type": "string",
+      "description": "Aviso de que a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. Traz a fonte e a data. Vazia nos demais casos."
      },
      {
       "name": "eleito",

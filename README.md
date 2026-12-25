@@ -1,12 +1,10 @@
 # Prefeitos em exercício no Brasil
 
-Versão de teste, ainda não aberta ao público.
-
 Quem está no cargo de prefeito, hoje, em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. A edição sai uma vez por mês e usa só dados públicos.
 
-O Tribunal Superior Eleitoral publica quem foi eleito. Não há cadastro público e permanente que diga quem governa agora, depois de renúncias, mortes, cassações e novas eleições. Em 172 cidades, o prefeito já não é quem venceu em outubro de 2024.
+O Tribunal Superior Eleitoral publica quem foi eleito. Não há cadastro público e permanente que diga quem governa agora, depois de renúncias, mortes, cassações e novas eleições. Em 174 cidades, o prefeito já não é quem venceu em outubro de 2024.
 
-**Edição 2026-12-r1, retrato de 24/12/2026:** 5.513 cidades confirmadas (99,0%) e 56 a confirmar.
+**Edição 2026-12-r2, retrato de 24/12/2026:** 5.514 cidades confirmadas (99,0%) e 55 a confirmar.
 
 Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercicio
 
@@ -14,9 +12,9 @@ Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercic
 
 | Formato | Arquivo | Tamanho |
 |---|---|---|
-| CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | 2,2 MB |
-| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 900 KB |
-| Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 393 KB |
+| CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | 2,3 MB |
+| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 914 KB |
+| Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 399 KB |
 
 O endereço dos três não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
 
@@ -48,7 +46,7 @@ O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE e o n
 
 ## Fotos
 
-A pasta [`fotos`](fotos) tem 5.513 fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
+A pasta [`fotos`](fotos) tem 5.514 fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
 
 ## Antes de usar
 
@@ -57,10 +55,12 @@ A pasta [`fotos`](fotos) tem 5.513 fotos de quem está no cargo, em `fotos/<cód
 
    | Prova | Cidades |
    |---|---|
-   | notícia ou ato de filiação | 244 |
-   | registro do TSE, para quem dirige o partido | 2.260 |
-   | só a eleição, e pode ter mudado | 3.001 |
-   | sem sigla | 8 |
+   | notícia ou ato de filiação | 339 |
+   | registro do TSE: posto de direção no partido, contribuição de filiado ou candidatura em 2026 | 2.636 |
+   | só a eleição, e pode ter mudado | 2.521 |
+   | sem sigla | 18 |
+
+   Em 2.336 cidades a prova é posterior à eleição de 2024. Em 132 a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. A coluna `partido_duvida` diz qual é o caso.
 
 3. **É o retrato de um dia.** Afastamento e cassação se revertem com frequência, e uma troca das últimas semanas pode não aparecer.
 
@@ -70,11 +70,15 @@ Cada nome tem um grau de prova.
 
 | Grau | Prova | Cidades | Igual a quem assinou no diário oficial |
 |---|---|---|---|
-| A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | 1.247 | é a própria prova |
+| A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | 1.250 | é a própria prova |
 | B | Dois cadastros públicos ou mais com o mesmo nome | 1.699 | 443 de 444 |
-| C | Um cadastro público só | 2.567 | 672 de 675 |
+| C | Um cadastro público só | 2.565 | 672 de 675 |
 
-A última coluna refaz a conta sem os diários, só com os cadastros, e compara o nome com o de quem assinou ato oficial. O método inteiro, com as regras de cada caso, está em [`METODO.md`](METODO.md).
+A última coluna refaz a conta sem os diários, só com os cadastros, e compara o nome com o de quem assinou ato oficial.
+
+Todo mês, 40 cidades sorteadas são conferidas às cegas, em fonte de fora dos últimos 60 dias. Na última amostra, 13 de 13 nomes achados estavam certos, e 12 de 12 siglas de partido; nas outras cidades não havia fonte recente.
+
+O método inteiro, com as regras de cada caso, está em [`METODO.md`](METODO.md).
 
 ## Colunas
 
@@ -94,10 +98,11 @@ A última coluna refaz a conta sem os diários, só com os cadastros, e compara 
 | `enderecos` | Endereço de cada fonte, na mesma ordem. |
 | `motivo_da_duvida` | Por que o nome está a confirmar. |
 | `partido` | Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova. |
-| `partido_prova` | De onde vem a sigla. "notícia ou ato": filiação publicada, com endereço. "registro do TSE": a pessoa dirige o partido na cidade, no estado ou no país. "eleição": sigla em que concorreu, que pode ter mudado. |
+| `partido_prova` | De onde vem a sigla. "notícia ou ato": filiação publicada, com endereço. "registro do TSE": posto de direção no partido, contribuição como filiado ou candidatura em 2026, segundo o TSE. "eleição": sigla em que concorreu, que pode ter mudado. |
 | `partido_fonte` | Quem informou a sigla. |
 | `partido_data` | Data da fonte da sigla. |
 | `partido_endereco` | Endereço da notícia ou do ato de filiação. |
+| `partido_duvida` | Aviso de que a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. Traz a fonte e a data. Vazia nos demais casos. |
 | `eleito` | Quem venceu a última eleição para prefeito, segundo o TSE. |
 | `partido_do_eleito` | Partido do eleito na data da eleição. |
 | `eleito_em` | Data da eleição. |
@@ -112,11 +117,11 @@ A mesma lista está em [`dados/dicionario.csv`](dados/dicionario.csv) e, para pr
 
 ## Apontar um erro
 
-O endereço para correções será definido antes da abertura. Com prova, a correção entra na edição seguinte ou numa revisão numerada. Os dados de quem avisa não são publicados.
+Use o [formulário de correção](https://github.com/andreubrito/prefeitos-em-exercicio/issues/new/choose), com a cidade, o nome certo e uma prova com data: ato oficial, decisão ou notícia. É preciso ter conta no GitHub. Com prova, a correção entra na edição seguinte ou numa revisão numerada. O aviso fica público no GitHub: não escreva telefone, e-mail nem documento de ninguém.
 
 ## Citar
 
-> Prefeitos em exercício no Brasil. Edição 2026-12-r1, retrato de 24/12/2026. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.
+> Prefeitos em exercício no Brasil. Edição 2026-12-r2, retrato de 24/12/2026. André Brito. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.
 
 ## Licença e fontes
 

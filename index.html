@@ -7,11 +7,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="pagina/estilo.css">
-<script type="application/ld+json">{"@context": "https://schema.org/", "@type": "Dataset", "name": "Prefeitos em exercício no Brasil", "alternateName": "Mayors in office in Brazil", "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.", "url": "https://andreubrito.github.io/prefeitos-em-exercicio", "version": "2026-12-r1", "dateModified": "2026-12-24", "temporalCoverage": "2026-12-24", "spatialCoverage": {"@type": "Place", "name": "Brasil"}, "inLanguage": "pt-BR", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "keywords": ["prefeitos", "municípios", "Brasil", "partidos políticos", "eleições municipais", "dados abertos", "mayors", "Brazil", "open data"], "variableMeasured": ["ibge", "municipio", "uf", "populacao", "prefeito", "nome_de_urna", "situacao", "desde", "grau_de_prova", "conferido_em", "fontes", "enderecos", "motivo_da_duvida", "partido", "partido_prova", "partido_fonte", "partido_data", "partido_endereco", "eleito", "partido_do_eleito", "eleito_em", "vice_da_chapa", "partido_do_vice", "sq_candidato", "candidatura_ano", "candidatura_cargo", "candidatura_data"], "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.csv"}, {"@type": "DataDownload", "encodingFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "contentUrl": "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.xlsx"}, {"@type": "DataDownload", "encodingFormat": "application/vnd.apache.parquet", "contentUrl": "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.parquet"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org/", "@type": "Dataset", "name": "Prefeitos em exercício no Brasil", "alternateName": "Mayors in office in Brazil", "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.", "url": "https://andreubrito.github.io/prefeitos-em-exercicio", "version": "2026-12-r2", "dateModified": "2026-12-24", "temporalCoverage": "2026-12-24", "spatialCoverage": {"@type": "Place", "name": "Brasil"}, "inLanguage": "pt-BR", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by/4.0/", "keywords": ["prefeitos", "municípios", "Brasil", "partidos políticos", "eleições municipais", "dados abertos", "mayors", "Brazil", "open data"], "creator": {"@type": "Person", "name": "André Brito"}, "variableMeasured": ["ibge", "municipio", "uf", "populacao", "prefeito", "nome_de_urna", "situacao", "desde", "grau_de_prova", "conferido_em", "fontes", "enderecos", "motivo_da_duvida", "partido", "partido_prova", "partido_fonte", "partido_data", "partido_endereco", "partido_duvida", "eleito", "partido_do_eleito", "eleito_em", "vice_da_chapa", "partido_do_vice", "sq_candidato", "candidatura_ano", "candidatura_cargo", "candidatura_data"], "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.csv"}, {"@type": "DataDownload", "encodingFormat": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "contentUrl": "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.xlsx"}, {"@type": "DataDownload", "encodingFormat": "application/vnd.apache.parquet", "contentUrl": "https://andreubrito.github.io/prefeitos-em-exercicio/dados/atual/prefeitos.parquet"}]}</script>
 </head>
 <body>
 <a class="pular" href="#buscar">Ir para a busca</a>
-<p class="teste" id="teste">Versão de teste, ainda não aberta ao público.</p>
+<p class="teste" id="teste"></p>
 <header class="topo"><div class="larg">
   <a class="marca" href="#inicio">Prefeitos em exercício no Brasil</a>
   <nav aria-label="Partes da página"><a href="#cidades">Cidades</a><a href="#baixar">Baixar</a><a href="#metodo">Método</a><a href="#erro">Apontar erro</a></nav>
@@ -28,9 +28,9 @@
       <ul id="achados" role="listbox" aria-label="Cidades encontradas" hidden></ul>
     </div>
     <dl class="numeros">
-      <div><dt>cidades confirmadas, de 5.569</dt><dd>5.513</dd></div>
-      <div><dt>em que o prefeito já não é o eleito em outubro de 2024</dt><dd>172</dd></div>
-      <div><dt>a confirmar, sem nome na base</dt><dd>56</dd></div>
+      <div><dt>cidades confirmadas, de 5.569</dt><dd>5.514</dd></div>
+      <div><dt>em que o prefeito já não é o eleito em outubro de 2024</dt><dd>174</dd></div>
+      <div><dt>a confirmar, sem nome na base</dt><dd>55</dd></div>
     </dl>
   </div>
   <article class="ficha" id="ficha" aria-live="polite"><p class="espera">Carregando a base…</p></article>
@@ -62,7 +62,7 @@
   </div>
   <div>
     <h2>De onde vem o partido</h2>
-    <p class="nota">Nenhum órgão publica a filiação atual dos prefeitos. Por isso, cada sigla diz de onde veio. Em 53,9% das cidades só se conhece a sigla da eleição, que pode ter mudado.</p>
+    <p class="nota">Nenhum órgão publica a filiação atual dos prefeitos. Por isso, cada sigla diz de onde veio: matéria de filiação, registro do TSE (posto de direção ou contribuição de filiado) ou só a eleição, que pode ter mudado e é o caso de 45,3% das cidades. Em 132 a sigla pode ser outra, porque duas fontes discordam ou porque a imprensa contou uma mudança em grupo no estado sem dizer os nomes, e a ficha avisa.</p>
     <div class="barras larga" id="provas"></div>
     <h2 class="mais">Prefeitos por partido</h2>
     <p class="nota">A parte cheia tem prova de filiação: notícia, ato ou registro do TSE. A clara só tem a sigla da eleição. Clique no partido para ver a lista.</p>
@@ -72,11 +72,11 @@
 
 <section class="larg" id="baixar">
   <h2>Baixar a base inteira</h2>
-  <p class="nota">Edição 2026-12-r1, com 27 colunas. O endereço de cada arquivo não muda e traz sempre a última edição.</p>
+  <p class="nota">Edição 2026-12-r2, com 28 colunas. O endereço de cada arquivo não muda e traz sempre a última edição.</p>
   <ul class="arquivos">
-    <li><a href="dados/atual/prefeitos.xlsx" download="prefeitos.xlsx"><b>Excel</b><span>Para abrir e filtrar</span><i>900 KB</i></a></li>
-    <li><a href="dados/atual/prefeitos.csv" download="prefeitos.csv"><b>CSV</b><span>Para R, Python e qualquer programa</span><i>2,2 MB</i></a></li>
-    <li><a href="dados/atual/prefeitos.parquet" download="prefeitos.parquet"><b>Parquet</b><span>Para bases grandes e consultas rápidas</span><i>393 KB</i></a></li>
+    <li><a href="dados/atual/prefeitos.xlsx" download="prefeitos.xlsx"><b>Excel</b><span>Para abrir e filtrar</span><i>914 KB</i></a></li>
+    <li><a href="dados/atual/prefeitos.csv" download="prefeitos.csv"><b>CSV</b><span>Para R, Python e qualquer programa</span><i>2,3 MB</i></a></li>
+    <li><a href="dados/atual/prefeitos.parquet" download="prefeitos.parquet"><b>Parquet</b><span>Para bases grandes e consultas rápidas</span><i>399 KB</i></a></li>
   </ul>
   <div class="codigos">
     <figure><figcaption>R <button type="button" class="copiar">Copiar</button></figcaption><pre>library(readr)
@@ -101,15 +101,16 @@ prefeitos = pd.read_csv(
       <p>Todo mês, a base cruza os diários oficiais, dois cadastros federais, os sites das prefeituras e o noticiário. Uma fonte sozinha nunca troca o nome. Duas fontes diferentes, ou um ato lido, trocam.</p>
       <p>Quando as fontes discordam, a cidade sai <b>a confirmar</b>, sem nome e com o motivo. Um nome errado é pior que uma dúvida.</p>
       <p>Para medir o erro, a conta é refeita só com os cadastros e comparada com quem assinou ato no diário oficial: 1.115 de 1.119 nomes iguais (99,6%).</p>
+      <p>Todo mês, 40 cidades sorteadas são conferidas às cegas, em fonte de fora dos últimos 60 dias. Na última amostra, 13 de 13 nomes achados estavam certos, e 12 de 12 siglas de partido; nas outras cidades não havia fonte recente.</p>
       <p><a href="https://github.com/andreubrito/prefeitos-em-exercicio/blob/main/METODO.md">Ler o método completo</a></p>
     </div>
     <div class="tabela"><table class="graus">
       <thead><tr><th scope="col">Grau</th><th scope="col">Prova</th><th scope="col">Cidades</th></tr></thead>
       <tbody>
-        <tr><th scope="row">A</th><td>Ato assinado no diário oficial, ou notícia ou ato lido, com data</td><td>1.247</td></tr>
+        <tr><th scope="row">A</th><td>Ato assinado no diário oficial, ou notícia ou ato lido, com data</td><td>1.250</td></tr>
         <tr><th scope="row">B</th><td>Dois cadastros públicos ou mais com o mesmo nome</td><td>1.699</td></tr>
-        <tr><th scope="row">C</th><td>Um cadastro público só</td><td>2.567</td></tr>
-        <tr><th scope="row">–</th><td>A confirmar</td><td>56</td></tr>
+        <tr><th scope="row">C</th><td>Um cadastro público só</td><td>2.565</td></tr>
+        <tr><th scope="row">–</th><td>A confirmar</td><td>55</td></tr>
       </tbody>
     </table></div>
   </div>
@@ -125,11 +126,11 @@ prefeitos = pd.read_csv(
 <section class="larg duas" id="erro">
   <div>
     <h2>Apontar um erro</h2>
-    <p>O endereço para correções será definido antes da abertura. Os dados de quem avisa não são publicados.</p>
+    <p>Use o <a href="https://github.com/andreubrito/prefeitos-em-exercicio/issues/new/choose">formulário de correção</a>, com a cidade, o nome certo e uma prova com data: ato oficial, decisão ou notícia. É preciso ter conta no GitHub. O aviso fica público no GitHub: não escreva telefone, e-mail nem documento de ninguém.</p>
   </div>
   <div>
     <h2>Como citar</h2>
-    <blockquote id="citar">Prefeitos em exercício no Brasil. Edição 2026-12-r1, retrato de 24/12/2026. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.</blockquote>
+    <blockquote id="citar">Prefeitos em exercício no Brasil. Edição 2026-12-r2, retrato de 24/12/2026. André Brito. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.</blockquote>
     <button type="button" class="copiar" data-de="citar">Copiar a citação</button>
   </div>
 </section>
