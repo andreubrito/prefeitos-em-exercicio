@@ -199,6 +199,7 @@ Um programa confere tudo isso antes de cada edição e não a grava se algo falh
 - **Retrato do dia**, entre uma edição e outra. A coleta roda todo dia. Quando muda um prefeito, um partido ou uma dúvida, ou quando se passa uma semana, `dados/atual` e a página são refeitos, com as mesmas conferências da edição. Se uma delas falha, vale o retrato anterior. O retrato não tem a leitura à mão do mês. O campo `retrato_de`, em `dados/atual/edicao.json`, diz a data.
 - Cada edição tem a planilha, a lista do que mudou desde a anterior e um arquivo com as contagens, o acerto medido e o resumo SHA-256 de cada arquivo, que permite saber se alguém alterou a cópia.
 - As edições antigas ficam disponíveis em `dados/edicoes`.
+- O código da coleta e das regras é aberto: coletores em [`coleta`](https://github.com/andreubrito/painel-governo/tree/main/coleta), regras em [`tratamento/prefeitos.py`](https://github.com/andreubrito/painel-governo/blob/main/tratamento/prefeitos.py) e conferências em [`testes/conferir_prefeitos.py`](https://github.com/andreubrito/painel-governo/blob/main/testes/conferir_prefeitos.py), no repositório do painel-governo.
 - Mudança de regra neste protocolo ganha versão nova, com data e motivo, na seção 12.
 
 ## 10. Uso permitido e créditos
