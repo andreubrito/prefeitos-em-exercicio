@@ -8,7 +8,7 @@
   const link = (u, t) => /^https?:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
   const PARTIDOS = { REPUBLICANOS: 'Republicanos', SOLIDARIEDADE: 'Solidariedade', PODE: 'Podemos', AVANTE: 'Avante', 'UNIÃO': 'União Brasil', CIDADANIA: 'Cidadania', REDE: 'Rede', NOVO: 'Novo', MOBILIZA: 'Mobiliza', AGIR: 'Agir', DEMOCRATA: 'Democrata' };
   const partido = s => PARTIDOS[s] || s || '';
-  const CONFLITO = 'fontes discordam', DUVIDA = 'a confirmar', ELEITO = 'eleito em 2024', POR = innerWidth <= 760 ? 20 : 50;
+  const CONFLITO = 'com aviso de dúvida', DUVIDA = 'a confirmar', ELEITO = 'eleito em 2024', POR = innerWidth <= 760 ? 20 : 50;
   const GRAUS = { A: 'ato assinado, ou notícia ou ato lido, com data', B: 'dois cadastros públicos ou mais com o mesmo nome', C: 'um cadastro público só' };
   const PROVAS = { 'notícia ou ato': 'filiação publicada', 'registro do TSE': 'registro do TSE', 'eleição': 'sigla da eleição, pode ter mudado' };
   let D, L = [], porIbge = {}, pag = 0, ordem = ['populacao', -1], escolhida = '';
@@ -75,7 +75,7 @@
     pag = Math.min(Math.max(pag, 0), n - 1);
     $('conta').textContent = r.length === 1 ? '1 cidade' : `${mil(r.length)} cidades`;
     $('csv').disabled = !r.length;
-    $('tabela').tBodies[0].innerHTML = r.slice(pag * POR, pag * POR + POR).map(x => `<tr><td><a href="?cidade=${x.ibge}" data-c="${x.ibge}">${esc(x.municipio)}, ${x.uf}</a></td><td>${x.situacao === DUVIDA ? '<span class="aconf">A confirmar</span>' : `<span class="pes">${foto(x, 'mini', true)}<span>${esc(nome(x))}</span></span>`}</td><td>${x.situacao === DUVIDA ? `<small>${esc(x.motivo)}</small>` : esc(x.situacao) + (x.desde ? `<small>desde ${br(x.desde)}</small>` : '')}</td><td>${x.situacao === DUVIDA ? '' : `${esc(partido(x.partido)) || 'sem sigla'}<small>${esc(x.prova || x.partido_fonte)}${x.duvida ? ', com outra fonte em contrário' : ''}</small>`}</td><td>${x.grau ? 'grau ' + x.grau : ''}</td><td>${br(x.conferido)}</td></tr>`).join('') || '<tr><td colspan="6">Nenhuma cidade com esses filtros.</td></tr>';
+    $('tabela').tBodies[0].innerHTML = r.slice(pag * POR, pag * POR + POR).map(x => `<tr><td><a href="?cidade=${x.ibge}" data-c="${x.ibge}">${esc(x.municipio)}, ${x.uf}</a></td><td>${x.situacao === DUVIDA ? '<span class="aconf">A confirmar</span>' : `<span class="pes">${foto(x, 'mini', true)}<span>${esc(nome(x))}</span></span>`}</td><td>${x.situacao === DUVIDA ? `<small>${esc(x.motivo)}</small>` : esc(x.situacao) + (x.desde ? `<small>desde ${br(x.desde)}</small>` : '')}</td><td>${x.situacao === DUVIDA ? '' : `${esc(partido(x.partido)) || 'sem sigla'}<small>${esc(x.prova || x.partido_fonte)}${x.duvida ? ', com aviso de dúvida' : ''}</small>`}</td><td>${x.grau ? 'grau ' + x.grau : ''}</td><td>${br(x.conferido)}</td></tr>`).join('') || '<tr><td colspan="6">Nenhuma cidade com esses filtros.</td></tr>';
     $('pagina').textContent = `${pag + 1} de ${mil(n)}`;
     $('antes').disabled = pag === 0;
     $('depois').disabled = pag >= n - 1;

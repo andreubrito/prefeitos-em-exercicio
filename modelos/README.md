@@ -62,7 +62,7 @@ A pasta [`fotos`](fotos) tem {{FOTOS}} fotos de quem está no cargo, em `fotos/<
    | só a eleição, e pode ter mudado | {{P_ELEICAO}} |
    | sem sigla | {{P_NENHUM}} |
 
-   Em {{DEPOIS}} cidades a prova é posterior à eleição de 2024. Em {{DUVIDAS}}, duas fontes discordam, e a coluna `partido_duvida` diz qual é a outra sigla.
+   Em {{DEPOIS}} cidades a prova é posterior à eleição de 2024. Em {{DUVIDAS}} a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. A coluna `partido_duvida` diz qual é o caso.
 
 3. **É o retrato de um dia.** Afastamento e cassação se revertem com frequência, e uma troca das últimas semanas pode não aparecer.
 

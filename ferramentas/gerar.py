@@ -45,7 +45,7 @@ COLUNAS = [
     ("partido_fonte", "string", "Quem informou a sigla."),
     ("partido_data", "string", "Data da fonte da sigla."),
     ("partido_endereco", "string", "Endereço da notícia ou do ato de filiação."),
-    ("partido_duvida", "string", "Preenchida quando duas fontes do partido discordam: diz qual é a outra sigla e a data dela. Vazia nos demais casos."),
+    ("partido_duvida", "string", "Aviso de que a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. Traz a fonte e a data. Vazia nos demais casos."),
     ("eleito", "string", "Quem venceu a última eleição para prefeito, segundo o TSE."),
     ("partido_do_eleito", "string", "Partido do eleito na data da eleição."),
     ("eleito_em", "date", "Data da eleição."),
@@ -239,7 +239,7 @@ def main():
     parquet(os.path.join(atual, "prefeitos.csv"), os.path.join(atual, "prefeitos.parquet"))
     resumo = {"edicao": nome, "retrato_de": ed["retrato_de"], "anterior": ed["anterior"], "municipios": c["municipios"], "confirmados": c["confirmados"], "a_confirmar": c["a_confirmar"], "graus": c["graus"],
               "partido_por_prova": {"notícia ou ato": c["partidos_por"].get("lido", 0), "registro do TSE": c["partidos_por"].get("tse", 0), "eleição": c["partidos_por"].get("eleicao", 0), "sem sigla": c["partidos_por"].get("nenhum", 0)},
-              "partido_com_fontes_em_conflito": c.get("partido_em_duvida", 0),
+              "partido_com_aviso": c.get("partido_em_duvida", 0), "partido_com_aviso_de_mudanca_em_grupo": c.get("partido_em_grupo", 0),
               "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "amostra_de_partido": siglas_da_amostra(c), "mudancas": len(mudancas)}
     for d in (pasta, atual):
         soma = {n: hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() for n in sorted(os.listdir(d)) if n != "edicao.json"}

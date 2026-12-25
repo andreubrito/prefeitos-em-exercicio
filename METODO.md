@@ -1,6 +1,6 @@
 # Método
 
-Versão 3 do protocolo, de 24/12/2026.
+Versão 4 do protocolo, de 24/12/2026.
 
 No Brasil não há cadastro público, permanente e com data que diga quem é o prefeito hoje. O TSE publica quem foi eleito. As listas de prefeitos encontradas até aqui repetem a eleição de 2024 ou não dizem como tratam as trocas. Esta base responde a outra pergunta: **quem está no cargo na data do retrato, e que prova sustenta isso**.
 
@@ -96,6 +96,23 @@ Quando as fontes discordam:
 4. Entre dois postos, vale o que está em vigor. Se a pessoa aparece em dois partidos, vale o mais novo, com o aviso.
 5. Todo caso com aviso entra na fila da leitura mensal. O aviso só sai quando alguém acha a notícia que resolve.
 
+**Como a troca de partido é percebida.** Três coletas correm por conta própria e apontam o que ler:
+
+- todo dia, as manchetes de filiação, saída ou troca de partido, na imprensa que o Projeto GDELT acompanha. O alarme reconhece a cidade no título e, quando ela não aparece, o nome de urna do prefeito ("Leo Bezerra se filia ao PSDB"), se for de uma pessoa só no país;
+- toda semana, os postos de direção e as contribuições de filiado publicados pelo TSE;
+- todo mês, na rodada de leitura, as listas de atos de filiação por estado, os casos em que as fontes discordam e as manchetes que falam de prefeitos sem dizer quais.
+
+Aviso nenhum muda a sigla. Ela só muda com a matéria que afirma a filiação ou a saída já feita, com data e endereço, ou com registro do próprio TSE.
+
+**O que não prova partido**, mesmo publicado:
+
+- sigla entre parênteses numa matéria sobre outro assunto. Em 21/11/2026, um jornal de Goiás citou dez prefeitos com a sigla, e duas estavam velhas;
+- lista de prefeitos no site de um partido, para dizer quem continua nele. Ela prova que a pessoa entrou, mas demora a tirar quem saiu: em dezembro de 2026, a página de um partido em São Paulo trazia 34 prefeitos, e um deles já dirigia outra sigla na cidade. A lista serve de comparação, e a diferença vira caso a ler;
+- presença em ato de filiação alheia, apoio a candidato e reunião de "prefeitos parceiros";
+- anúncio de saída, enquanto não houver sinal de que ela aconteceu. Em dezembro de 2025, um prefeito do Piauí anunciou que deixaria o partido e nove dias depois refez o acordo.
+
+**Mudança em grupo sem os nomes.** Às vezes a imprensa conta quantos prefeitos trocaram de partido num estado e não publica quem são. Em 02/11/2026, um jornal contou 40 prefeitos de Goiás no PSD, a maioria vinda do União, e citou três. A base não adivinha: a sigla fica, e a coluna `partido_duvida` avisa, em todas as cidades do estado com aquela sigla e prova mais antiga que a notícia, que ela pode ter mudado. O aviso sai de cada cidade quando aparece prova mais nova. Mudança só anunciada para o futuro não gera aviso.
+
 Quando a notícia só diz que a pessoa saiu do partido, a sigla fica vazia. Partido que mudou de nome depois da eleição aparece com o nome novo (o PMB é Democrata desde dezembro de 2025).
 
 ## 7. Como o erro é medido
@@ -126,6 +143,18 @@ Em 25 das 27 cidades sem fonte recente, o nome achado em fonte mais velha ou sem
 - Riacho dos Cavalos (PB): o TSE suspendeu a cassação e mandou manter ou reconduzir o prefeito.
 
 As regras do alarme foram corrigidas, testadas nesses títulos e refeitas sobre 10.200 manchetes guardadas. A varredura virou passo fixo da rodada mensal, porque acha o que a amostra sorteada não acha.
+
+**Partido contra listas publicadas.** Em 24/12/2026, quatro listas de prefeitos com sigla, publicadas por terceiros e que a base ainda não usava, foram comparadas nome a nome com ela:
+
+| Lista | Prefeitos | Mesma sigla | A base tinha notícia mais nova | A base estava velha |
+|---|---|---|---|---|
+| PSD de Minas Gerais, página do partido | 150 | 141 | 3 | 6 |
+| União Brasil de São Paulo, página do partido | 34 | 33 | 1 | 0 |
+| Progressistas do Piauí, imprensa, maio de 2026 | 27 | 23 | 4 | 0 |
+| Prefeitos das capitais, imprensa, dezembro de 2026 | 26 | 25 | 0 | 1 |
+| **Total** | **237** | **222** | **8** | **7** |
+
+A base estava certa em 230 dos 237 casos (97%), e os sete foram corrigidos. A conta não vale para o país inteiro: as listas são de dois partidos grandes, de um estado e das capitais. Partido continua sendo a informação menos segura da base.
 
 **Limites que param a edição do mês:**
 
@@ -182,3 +211,4 @@ Crédito mínimo de quem usar a base: nome da base, edição, data do retrato e 
 | 1 | 22/12/2026 | Primeira versão |
 | 2 | 24/12/2026 | Entram o número da última candidatura no TSE e a foto do registro |
 | 3 | 24/12/2026 | Partido por registro do TSE posterior à eleição (postos já encerrados e contribuições de filiado), com aviso quando as fontes discordam; partido medido na amostra; varredura de trocas recentes; alarme de notícias corrigido |
+| 4 | 24/12/2026 | Alarme de filiação também pelo nome do prefeito, releitura das manchetes desde a eleição de 2024, lista do que não prova partido, aviso de mudança em grupo e comparação com listas publicadas |
