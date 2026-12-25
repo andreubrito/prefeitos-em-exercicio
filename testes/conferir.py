@@ -57,6 +57,18 @@ confere(nomes == cols and [[txt(v) for v in r] for r in parq.fetchall()] == [[x[
 folha = load_workbook(cam("dados", "atual", "prefeitos.xlsx"), read_only=True)["Prefeitos"].iter_rows(values_only=True)
 confere(list(next(folha)) == cols and [[txt(v) for v in r] for r in folha] == [[x[c] for c in cols] for x in atual], "Excel igual ao CSV, célula por célula")
 
+tro, par = ler(cam("dados", "atual", "trocas.csv")), ler(cam("dados", "atual", "partidos.csv"))
+fora = {x["ibge"]: x for x in certos if x["situacao"] != "eleito em 2024"}
+confere(len(tro) == len(fora) and all(all(fora[x["ibge"]][c] == v for c, v in x.items()) for x in tro), f"{len(tro)} trocas, iguais às da planilha inteira")
+confere(sum(int(x["prefeitos"]) for x in par) == len(certos) and all(int(x["prefeitos"]) >= int(x["com_prova_atual"]) for x in par) and len({(x["uf"], x["partido"]) for x in par}) == len(par), "soma dos prefeitos por partido igual aos confirmados")
+ufs = {}
+for f in sorted(os.listdir(cam("dados", "atual", "uf"))):
+    with open(cam("dados", "atual", "uf", f), encoding="utf-8") as a:
+        d = json.load(a)
+    confere(d["edicao"] == ed["edicao"] and f == d["uf"] + ".json", f"{f} é da edição atual") if d["edicao"] != ed["edicao"] or f != d["uf"] + ".json" else None
+    ufs |= {y["ibge"]: (y, " | ".join(z["endereco"] for z in y["fontes"])) for y in d["cidades"]}
+confere(len(ufs) == len(atual) and all(ufs[x["ibge"]][1] == x["enderecos"] and all(txt(ufs[x["ibge"]][0][c]) == x[c] for c in cols if c not in ("fontes", "enderecos")) for x in atual), "arquivos por estado iguais ao CSV, cidade por cidade")
+
 with open(cam("pagina", "dados.json"), encoding="utf-8") as f:
     pag = json.load(f)
 i = {c: n for n, c in enumerate(pag["campos"])}

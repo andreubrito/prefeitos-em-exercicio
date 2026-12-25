@@ -62,7 +62,7 @@
   </div>
   <div>
     <h2>De onde vem o partido</h2>
-    <p class="nota">Nenhum órgão publica a filiação atual dos prefeitos. Por isso, cada sigla diz de onde veio: matéria de filiação, registro do TSE (posto de direção ou contribuição de filiado) ou só a eleição, que pode ter mudado e é o caso de {{PCT_ELEICAO}} das cidades. Em {{DUVIDAS}} a sigla pode ser outra, porque duas fontes discordam ou porque a imprensa contou uma mudança em grupo no estado sem dizer os nomes, e a ficha avisa.</p>
+    <p class="nota">Cada sigla diz de onde veio e de quando é: matéria de filiação, registro do TSE (lista de filiados, posto de direção ou contribuição de filiado) ou só a eleição, que pode ter mudado e é o caso de {{PCT_ELEICAO}} das cidades. Em {{DUVIDAS}} a sigla pode ser outra, porque duas fontes discordam ou porque a imprensa contou uma mudança em grupo no estado sem dizer os nomes, e a ficha avisa.</p>
     <div class="barras larga" id="provas"></div>
     <h2 class="mais">Prefeitos por partido</h2>
     <p class="nota">A parte cheia tem prova de filiação: notícia, ato ou registro do TSE. A clara só tem a sigla da eleição. Clique no partido para ver a lista.</p>
@@ -78,6 +78,7 @@
     <li><a href="dados/atual/prefeitos.csv" download="prefeitos.csv"><b>CSV</b><span>Para R, Python e qualquer programa</span><i>{{TAM_CSV}}</i></a></li>
     <li><a href="dados/atual/prefeitos.parquet" download="prefeitos.parquet"><b>Parquet</b><span>Para bases grandes e consultas rápidas</span><i>{{TAM_PARQUET}}</i></a></li>
   </ul>
+  <p class="nota">Recortes prontos: <a href="{{PAGINA}}/dados/atual/trocas.csv">as {{FORA}} trocas de prefeito</a>, <a href="{{PAGINA}}/dados/atual/partidos.csv">prefeitos por estado e partido</a> e um arquivo JSON por estado, como <a href="{{PAGINA}}/dados/atual/uf/SP.json">São Paulo</a>.</p>
   <div class="codigos">
     <figure><figcaption>R <button type="button" class="copiar">Copiar</button></figcaption><pre>library(readr)
 prefeitos &lt;- read_csv(

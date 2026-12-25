@@ -18,7 +18,15 @@ Página com busca por cidade: {{PAGINA}}
 | Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | {{TAM_XLSX}} |
 | Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | {{TAM_PARQUET}} |
 
-O endereço dos três não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
+Recortes prontos, da mesma edição:
+
+| O que traz | Arquivo |
+|---|---|
+| As {{FORA}} cidades em que não governa quem venceu em outubro de 2024: quem saiu, quem entrou, desde quando e com que prova | [trocas.csv](dados/atual/trocas.csv) |
+| Prefeitos por estado e partido, com quantos têm prova atual da sigla | [partidos.csv](dados/atual/partidos.csv) |
+| Um arquivo JSON por estado, para sites e aplicativos | [`uf/SP.json`](dados/atual/uf/SP.json), `uf/BA.json` e assim por diante |
+
+O endereço de todos eles não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
 
 **R**
 
@@ -53,12 +61,12 @@ A pasta [`fotos`](fotos) tem {{FOTOS}} fotos de quem está no cargo, em `fotos/<
 ## Antes de usar
 
 1. **"A confirmar" não traz nome.** Não complete a linha com o eleito: é justamente a cidade em que há dúvida.
-2. **O partido é menos certo que o nome.** Nenhum órgão publica a filiação atual dos prefeitos. A coluna `partido_prova` diz de onde vem cada sigla:
+2. **O partido é menos certo que o nome.** O TSE só divulga a relação de filiados em período eleitoral, e a base usa a cópia mais nova de acesso livre, sempre com a data. Troca feita depois dela só aparece por notícia ou por outro registro. A coluna `partido_prova` diz de onde vem cada sigla:
 
    | Prova | Cidades |
    |---|---|
    | notícia ou ato de filiação | {{P_LIDO}} |
-   | registro do TSE: posto de direção no partido, contribuição de filiado ou candidatura em 2026 | {{P_TSE}} |
+   | registro do TSE: lista de filiados, posto de direção no partido, contribuição de filiado ou candidatura em 2026 | {{P_TSE}} |
    | só a eleição, e pode ter mudado | {{P_ELEICAO}} |
    | sem sigla | {{P_NENHUM}} |
 

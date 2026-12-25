@@ -9,7 +9,8 @@ Uso, a partir da raiz do repositório:
   --previa   grava também a página num arquivo só (index-unico.html), que abre sem internet
 
 Grava:
-  dados/atual/       a última edição em CSV, Excel e Parquet, sempre com o mesmo endereço
+  dados/atual/       a última edição em CSV, Excel e Parquet, sempre com o mesmo endereço; trocas.csv (só as cidades em que não governa quem
+                     venceu em 2024), partidos.csv (prefeitos por estado e partido) e uf/SIGLA.json (um arquivo por estado, para sites e aplicativos)
   dados/edicoes/     cada edição em CSV, que não muda depois de entregue
   dados/dicionario.csv, datapackage.json, CITATION.cff, .zenodo.json, README.md, index.html e pagina/dados.json
 
@@ -41,9 +42,9 @@ COLUNAS = [
     ("enderecos", "string", "Endereço de cada fonte, na mesma ordem."),
     ("motivo_da_duvida", "string", "Por que o nome está a confirmar."),
     ("partido", "string", "Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova."),
-    ("partido_prova", "string", "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": posto de direção no partido, contribuição como filiado ou candidatura em 2026, segundo o TSE. \"eleição\": sigla em que concorreu, que pode ter mudado."),
+    ("partido_prova", "string", "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": lista de filiados, posto de direção no partido, contribuição como filiado ou candidatura em 2026; partido_fonte diz qual. \"eleição\": sigla em que concorreu, que pode ter mudado."),
     ("partido_fonte", "string", "Quem informou a sigla."),
-    ("partido_data", "string", "Data da fonte da sigla."),
+    ("partido_data", "string", "Data da prova da sigla: publicação da notícia, data da lista de filiados, posse no posto, última contribuição ou eleição."),
     ("partido_endereco", "string", "Endereço da notícia ou do ato de filiação."),
     ("partido_duvida", "string", "Aviso de que a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. Traz a fonte e a data. Vazia nos demais casos."),
     ("eleito", "string", "Quem venceu a última eleição para prefeito, segundo o TSE."),
@@ -56,8 +57,18 @@ COLUNAS = [
     ("candidatura_cargo", "string", "Cargo que a pessoa disputou nessa candidatura."),
     ("candidatura_data", "date", "Data dessa eleição."),
 ]
+COLUNAS_TROCAS = ["ibge", "municipio", "uf", "populacao", "eleito", "partido_do_eleito", "eleito_em", "prefeito", "partido", "partido_prova", "situacao", "desde", "grau_de_prova", "conferido_em", "fontes", "enderecos"]
+COLUNAS_PARTIDOS = [
+    ("uf", "string", "Sigla do estado."),
+    ("partido", "string", "Sigla do partido de quem está no cargo. Vazia quando a sigla não foi encontrada."),
+    ("prefeitos", "integer", "Cidades governadas por alguém do partido, só com nome confirmado."),
+    ("com_prova_atual", "integer", "Dessas, em quantas a sigla vem de notícia, ato ou registro do TSE. Nas demais, só da eleição."),
+    ("com_aviso", "integer", "Dessas, em quantas há aviso de que a sigla pode ser outra."),
+    ("populacao", "integer", "População somada dessas cidades, estimada pelo IBGE."),
+]
 FONTES = [
     ("Tribunal Superior Eleitoral, dados abertos", "https://dadosabertos.tse.jus.br/"),
+    ("Lista de filiados do TSE, na cópia publicada pela Base dos Dados", "https://basedosdados.org/dataset/e68b1cfd-ca29-4bdc-b687-424d9c59760e"),
     ("CadSUAS, Ministério do Desenvolvimento e Assistência Social", "https://aplicacoes.mds.gov.br/cadsuas/"),
     ("DigiSUS Gestor, Ministério da Saúde", "https://digisusgmp.saude.gov.br/"),
     ("Diários oficiais dos municípios", ""),
@@ -110,6 +121,45 @@ def em_csv(linhas, colunas):
     return f.getvalue()
 
 
+def trocas(linhas):
+    """Cidades em que não governa quem venceu em outubro de 2024."""
+    return [x for x in linhas if x["situacao"] not in ("eleito em 2024", "a confirmar")]
+
+
+def por_partido(linhas):
+    """Uma linha por estado e partido, da maior para a menor em cada estado."""
+    soma = {}
+    for x in linhas:
+        if x["prefeito"]:
+            s = soma.setdefault((x["uf"], x["partido"]), [0, 0, 0, 0])
+            for i, n in enumerate((1, int(x["partido_prova"] in ("notícia ou ato", "registro do TSE")), int(bool(x["partido_duvida"])), int(x["populacao"] or 0))):
+                s[i] += n
+    return [dict(zip([c for c, _, _ in COLUNAS_PARTIDOS], (*k, *v))) for k, v in sorted(soma.items(), key=lambda kv: (kv[0][0], -kv[1][0], kv[0][1]))]
+
+
+def em_json(linhas, edicao):
+    """{UF: texto}: as mesmas colunas da planilha, com as fontes separadas em nome, data e endereço."""
+    saida = {}
+    for uf in UFS:
+        cidades = []
+        for x in linhas:
+            if x["uf"] == uf:
+                y = {c: (int(x[c]) if c in INTEIROS else x[c]) if x[c] else None for c in NOMES if c != "enderecos"}
+                y["fontes"] = [dict(zip(("nome", "data", "endereco"), f)) for f in fontes_da_linha(x)]
+                cidades.append(y)
+        saida[uf] = json.dumps({"edicao": edicao["edicao"], "retrato_de": edicao["retrato_de"], "uf": uf, "cidades": cidades}, ensure_ascii=False, separators=(",", ":")) + "\n"
+    return saida
+
+
+def fontes_da_linha(x):
+    """[(nome, data, endereço)] das fontes de uma linha."""
+    r = []
+    for n, e in zip(x["fontes"].split(" | ") if x["fontes"] else [], x["enderecos"].split(" | ") if x["enderecos"] else []):
+        m = re.match(r"(.*) \((\d{4}-\d\d(?:-\d\d)?)\)$", n)
+        r.append((m[1] if m else n, m[2] if m else "", e))
+    return r
+
+
 def excel(linhas, projeto, edicao, caminho):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -127,6 +177,16 @@ def excel(linhas, projeto, edicao, caminho):
         z.font, z.fill, z.alignment = Font(name="Arial", size=10, bold=True, color="FFFFFF"), PatternFill("solid", fgColor="0A6B7E"), Alignment(vertical="center")
         a.column_dimensions[get_column_letter(i)].width = larguras[c]
     a.freeze_panes, a.auto_filter.ref = "C2", a.dimensions
+    for titulo, colunas, dados in (("Trocas", COLUNAS_TROCAS, trocas(linhas)), ("Partidos", [c for c, _, _ in COLUNAS_PARTIDOS], por_partido(linhas))):
+        b = w.create_sheet(titulo)
+        b.append(colunas)
+        for x in dados:
+            b.append([int(x[c]) if c in INTEIROS and x[c] else x[c] if x[c] != "" else None for c in colunas])
+        for i, c in enumerate(colunas, 1):
+            z = b.cell(1, i)
+            z.font, z.fill, z.alignment = Font(name="Arial", size=10, bold=True, color="FFFFFF"), PatternFill("solid", fgColor="0A6B7E"), Alignment(vertical="center")
+            b.column_dimensions[get_column_letter(i)].width = larguras.get(c, 16)
+        b.freeze_panes, b.auto_filter.ref = "A2", b.dimensions
     d = w.create_sheet("Leia antes")
     d.column_dimensions["A"].width, d.column_dimensions["B"].width = 22, 110
     texto = [(projeto["nome"], ""), (f"Edição {edicao['edicao']}", f"Retrato de {br(edicao['retrato_de'])}"), ("", ""),
@@ -183,11 +243,7 @@ def da_pagina(linhas, edicao, projeto, mudancas, tamanhos, com_foto):
         return pos[s]
     saida = []
     for x in linhas:
-        nomes, ends = x["fontes"].split(" | ") if x["fontes"] else [], x["enderecos"].split(" | ") if x["enderecos"] else []
-        fontes = []
-        for n, e in zip(nomes, ends):
-            m = re.match(r"(.*) \((\d{4}-\d\d(?:-\d\d)?)\)$", n)
-            fontes.append([t(m[1] if m else n), m[2] if m else "", t(e)])
+        fontes = [[t(n), d, t(e)] for n, d, e in fontes_da_linha(x)]
         saida.append([x["ibge"], x["municipio"], x["uf"], int(x["populacao"] or 0), x["prefeito"], x["nome_de_urna"], t(x["situacao"]), x["desde"], x["grau_de_prova"], x["conferido_em"], fontes, x["motivo_da_duvida"],
                       x["partido"], t(x["partido_prova"]), t(x["partido_fonte"]), x["partido_data"], t(x["partido_endereco"]), x["eleito"], x["partido_do_eleito"], x["eleito_em"],
                       x["sq_candidato"], int(x["candidatura_ano"] or 0), t(x["candidatura_cargo"]), t(x["candidatura_data"]), int(x["ibge"] in com_foto), x["partido_duvida"]])
@@ -237,12 +293,16 @@ def main():
         gravar(os.path.join(d, f"mudancas{sufixo}.csv"), em_csv(mudancas, col_m))
     excel(linhas, pj, ed, os.path.join(atual, "prefeitos.xlsx"))
     parquet(os.path.join(atual, "prefeitos.csv"), os.path.join(atual, "prefeitos.parquet"))
+    gravar(os.path.join(atual, "trocas.csv"), em_csv(trocas(linhas), COLUNAS_TROCAS))
+    gravar(os.path.join(atual, "partidos.csv"), em_csv(por_partido(linhas), [c for c, _, _ in COLUNAS_PARTIDOS]))
+    for uf, texto_uf in em_json(linhas, ed).items():
+        gravar(os.path.join(atual, "uf", f"{uf}.json"), texto_uf)
     resumo = {"edicao": nome, "retrato_de": ed["retrato_de"], "anterior": ed["anterior"], "municipios": c["municipios"], "confirmados": c["confirmados"], "a_confirmar": c["a_confirmar"], "graus": c["graus"],
               "partido_por_prova": {"notícia ou ato": c["partidos_por"].get("lido", 0), "registro do TSE": c["partidos_por"].get("tse", 0), "eleição": c["partidos_por"].get("eleicao", 0), "sem sigla": c["partidos_por"].get("nenhum", 0)},
               "partido_com_aviso": c.get("partido_em_duvida", 0), "partido_com_aviso_de_mudanca_em_grupo": c.get("partido_em_grupo", 0),
               "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "amostra_de_partido": siglas_da_amostra(c), "mudancas": len(mudancas)}
     for d in (pasta, atual):
-        soma = {n: hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() for n in sorted(os.listdir(d)) if n != "edicao.json"}
+        soma = {n: hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() for n in sorted(os.listdir(d)) if n != "edicao.json" and os.path.isfile(os.path.join(d, n))}
         gravar(os.path.join(d, "edicao.json"), json.dumps(resumo | {"sha256": soma}, ensure_ascii=False, indent=1) + "\n")
     dic = io.StringIO()
     w = csv.writer(dic, lineterminator="\n")
@@ -259,7 +319,10 @@ def main():
         "licenses": [{"name": pj["licenca"], "title": "Creative Commons Atribuição 4.0 Internacional", "path": "https://creativecommons.org/licenses/by/4.0/deed.pt-br"}],
         "sources": [sem({"title": t, "path": u}) for t, u in FONTES],
         "resources": [{"name": "prefeitos", "path": "dados/atual/prefeitos.csv", "format": "csv", "mediatype": "text/csv", "encoding": "utf-8", "bytes": os.path.getsize(os.path.join(atual, "prefeitos.csv")),
-                       "schema": {"fields": [{"name": n, "type": t, "description": d} for n, t, d in COLUNAS], "primaryKey": "ibge", "missingValues": [""]}}]}, ensure_ascii=False, indent=1) + "\n")
+                       "schema": {"fields": [{"name": n, "type": t, "description": d} for n, t, d in COLUNAS], "primaryKey": "ibge", "missingValues": [""]}}] + [
+            {"name": n, "path": f"dados/atual/{n}.csv", "format": "csv", "mediatype": "text/csv", "encoding": "utf-8", "bytes": os.path.getsize(os.path.join(atual, f"{n}.csv")),
+             "schema": {"fields": [{"name": c, "type": t, "description": d} for c, t, d in campos], "primaryKey": chave, "missingValues": [""]}}
+            for n, campos, chave in (("trocas", [x for c in COLUNAS_TROCAS for x in COLUNAS if x[0] == c], "ibge"), ("partidos", COLUNAS_PARTIDOS, ["uf", "partido"]))]}, ensure_ascii=False, indent=1) + "\n")
     gravar(cam(".zenodo.json"), json.dumps(sem({
         "title": f"{pj['nome']}: edição {nome}", "description": f"<p>{descricao}</p><p>{pj['nome_em_ingles']}: who currently holds the mayor's office in each Brazilian municipality, with party, evidence grade, source, link and date. Monthly edition built from public data only.</p>",
         "upload_type": "dataset", "access_right": "open", "license": "cc-by-4.0", "language": "por", "version": nome, "publication_date": ed["retrato_de"], "creators": [{"name": quem}], "keywords": chaves}), ensure_ascii=False, indent=1) + "\n")
