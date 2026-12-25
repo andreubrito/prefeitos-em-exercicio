@@ -4,7 +4,7 @@
 
 Quem está no cargo de prefeito, hoje, em cada um dos {{MUNICIPIOS}} municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. A edição sai uma vez por mês e usa só dados públicos.
 
-O Tribunal Superior Eleitoral publica quem foi eleito. Não há cadastro público e permanente que diga quem governa agora, depois de renúncias, mortes, cassações e novas eleições. Em {{FORA}} cidades, o prefeito já não é quem venceu em outubro de 2024.
+O Tribunal Superior Eleitoral publica quem foi eleito. Os cadastros públicos que trazem o nome do prefeito demoram a registrar renúncias, mortes, cassações e novas eleições, ou não dizem a data da informação. Em {{FORA}} cidades, o prefeito já não é quem venceu em outubro de 2024.
 
 **Edição {{EDICAO}}, retrato de {{RETRATO}}:** {{CONFIRMADOS}} cidades confirmadas ({{PCT_CONFIRMADOS}}) e {{A_CONFIRMAR}} a confirmar.
 

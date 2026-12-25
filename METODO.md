@@ -2,7 +2,7 @@
 
 Versão 4 do protocolo, de 24/12/2026.
 
-No Brasil não há cadastro público, permanente e com data que diga quem é o prefeito hoje. O TSE publica quem foi eleito. As listas de prefeitos encontradas até aqui repetem a eleição de 2024 ou não dizem como tratam as trocas. Esta base responde a outra pergunta: **quem está no cargo na data do retrato, e que prova sustenta isso**.
+O TSE publica quem foi eleito. Os cadastros públicos que trazem o nome do prefeito, como o do IBGE e o da assistência social (CadSUAS), demoram a registrar as trocas ou não dizem a data da informação. Esta base responde a outra pergunta: **quem está no cargo na data do retrato, e que prova sustenta isso**.
 
 ## 1. O que a base afirma
 
