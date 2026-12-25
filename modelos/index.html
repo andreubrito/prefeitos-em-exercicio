@@ -72,7 +72,7 @@
 
 <section class="larg" id="baixar">
   <h2>Baixar a base inteira</h2>
-  <p class="nota">Edição {{EDICAO}}, com {{N_COLUNAS}} colunas. O endereço de cada arquivo não muda e traz sempre a última edição.</p>
+  <p class="nota">{{ROTULO}}, com {{N_COLUNAS}} colunas. O endereço de cada arquivo não muda e traz sempre o retrato mais novo.</p>
   <ul class="arquivos">
     <li><a href="dados/atual/prefeitos.xlsx" download="prefeitos.xlsx"><b>Excel</b><span>Para abrir e filtrar</span><i>{{TAM_XLSX}}</i></a></li>
     <li><a href="dados/atual/prefeitos.csv" download="prefeitos.csv"><b>CSV</b><span>Para R, Python e qualquer programa</span><i>{{TAM_CSV}}</i></a></li>
@@ -92,14 +92,14 @@ prefeitos = pd.read_csv(
 )</pre></figure>
   </div>
   <p class="nota">A coluna <code>sq_candidato</code> traz o número da última candidatura de cada prefeito no TSE. Com o ano, ela liga a base aos arquivos de votos, bens e candidatos. As fotos ficam na pasta <code>fotos</code> do repositório, com o código do IBGE no nome.</p>
-  <p class="nota">As edições anteriores, o dicionário das colunas e a lista do que mudou a cada mês ficam no <a href="{{REPOSITORIO}}">repositório</a>.</p>
+  <p class="nota">As edições de cada mês, que não mudam depois de publicadas, o dicionário das colunas e a lista do que mudou ficam no <a href="{{REPOSITORIO}}">repositório</a>.</p>
 </section>
 
 <section class="larg" id="metodo">
   <h2>Como cada nome é confirmado</h2>
   <div class="duas">
     <div>
-      <p>Todo mês, a base cruza os diários oficiais, dois cadastros federais, os sites das prefeituras e o noticiário. Uma fonte sozinha nunca troca o nome. Duas fontes diferentes, ou um ato lido, trocam.</p>
+      <p>Todo dia, a base cruza os diários oficiais, dois cadastros federais, os sites das prefeituras e o noticiário. Uma fonte sozinha nunca troca o nome. Duas fontes diferentes, ou um ato lido, trocam.</p>
       <p>Quando as fontes discordam, a cidade sai <b>a confirmar</b>, sem nome e com o motivo. Um nome errado é pior que uma dúvida.</p>
       <p>Para medir o erro, a conta é refeita só com os cadastros e comparada com quem assinou ato no diário oficial: {{IGUAIS}} de {{COMPARADOS}} nomes iguais ({{PCT_IGUAIS}}).</p>
       <p>{{AMOSTRA}}</p>

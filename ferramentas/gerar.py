@@ -268,6 +268,7 @@ def main():
     a = argparse.ArgumentParser(description="Arquivos públicos da base de prefeitos em exercício")
     a.add_argument("--edicao", required=True)
     a.add_argument("--previa")
+    a.add_argument("--dia", action="store_true", help="retrato entre duas edições (ferramentas/diario.py): só muda dados/atual e a página")
     a = a.parse_args()
     with open(cam("projeto.json"), encoding="utf-8") as f:
         pj = json.load(f)
@@ -288,7 +289,7 @@ def main():
     ja = os.path.join(pasta, f"prefeitos-{nome}.csv")
     if pj["aberto"] and os.path.exists(ja) and open(ja, encoding="utf-8").read() != texto:
         sys.exit(f"A edição {nome} já foi publicada com outro conteúdo. Edição entregue não se altera: gere uma revisão.")
-    for d, sufixo in ((pasta, f"-{nome}"), (atual, "")):
+    for d, sufixo in ((atual, ""),) if a.dia else ((pasta, f"-{nome}"), (atual, "")):
         gravar(os.path.join(d, f"prefeitos{sufixo}.csv"), texto)
         gravar(os.path.join(d, f"mudancas{sufixo}.csv"), em_csv(mudancas, col_m))
     excel(linhas, pj, ed, os.path.join(atual, "prefeitos.xlsx"))
@@ -301,7 +302,7 @@ def main():
               "partido_por_prova": {"notícia ou ato": c["partidos_por"].get("lido", 0), "registro do TSE": c["partidos_por"].get("tse", 0), "eleição": c["partidos_por"].get("eleicao", 0), "sem sigla": c["partidos_por"].get("nenhum", 0)},
               "partido_com_aviso": c.get("partido_em_duvida", 0), "partido_com_aviso_de_mudanca_em_grupo": c.get("partido_em_grupo", 0),
               "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "amostra_de_partido": siglas_da_amostra(c), "mudancas": len(mudancas)}
-    for d in (pasta, atual):
+    for d in (atual,) if a.dia else (pasta, atual):
         soma = {n: hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() for n in sorted(os.listdir(d)) if n != "edicao.json" and os.path.isfile(os.path.join(d, n))}
         gravar(os.path.join(d, "edicao.json"), json.dumps(resumo | {"sha256": soma}, ensure_ascii=False, indent=1) + "\n")
     dic = io.StringIO()
@@ -312,7 +313,7 @@ def main():
     # 2. descrição para máquinas
     sem = lambda d: {k: v for k, v in d.items() if v not in ("", None, [])}
     quem = pj["responsavel"] or "A definir"
-    descricao = (f"Quem está no cargo de prefeito em cada um dos {mil(c['municipios'])} municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.")
+    descricao = (f"Quem está no cargo de prefeito em cada um dos {mil(c['municipios'])} municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Atualizada sempre que algo muda, com edição mensal para citar. Feita só com dados públicos.")
     chaves = ["prefeitos", "municípios", "Brasil", "partidos políticos", "eleições municipais", "dados abertos", "mayors", "Brazil", "open data"]
     gravar(cam("datapackage.json"), json.dumps({
         "name": "prefeitos-em-exercicio", "title": pj["nome"], "description": descricao, "version": nome, "created": ed["retrato_de"], "homepage": pj["pagina"], "keywords": chaves,
@@ -323,19 +324,21 @@ def main():
             {"name": n, "path": f"dados/atual/{n}.csv", "format": "csv", "mediatype": "text/csv", "encoding": "utf-8", "bytes": os.path.getsize(os.path.join(atual, f"{n}.csv")),
              "schema": {"fields": [{"name": c, "type": t, "description": d} for c, t, d in campos], "primaryKey": chave, "missingValues": [""]}}
             for n, campos, chave in (("trocas", [x for c in COLUNAS_TROCAS for x in COLUNAS if x[0] == c], "ibge"), ("partidos", COLUNAS_PARTIDOS, ["uf", "partido"]))]}, ensure_ascii=False, indent=1) + "\n")
-    gravar(cam(".zenodo.json"), json.dumps(sem({
-        "title": f"{pj['nome']}: edição {nome}", "description": f"<p>{descricao}</p><p>{pj['nome_em_ingles']}: who currently holds the mayor's office in each Brazilian municipality, with party, evidence grade, source, link and date. Monthly edition built from public data only.</p>",
-        "upload_type": "dataset", "access_right": "open", "license": "cc-by-4.0", "language": "por", "version": nome, "publication_date": ed["retrato_de"], "creators": [{"name": quem}], "keywords": chaves}), ensure_ascii=False, indent=1) + "\n")
-    gravar(cam("CITATION.cff"), "\n".join([x for x in (
-        "cff-version: 1.2.0", 'message: "Se usar esta base, cite a edição."', "type: dataset", f"title: \"{pj['nome']}\"", "authors:", f"  - name: \"{quem}\"", f"version: \"{nome}\"", f"date-released: \"{ed['retrato_de']}\"",
-        f"license: {pj['licenca']}", f"repository-code: \"https://github.com/{pj['repositorio']}\"", f"url: \"{pj['pagina']}\"", f"doi: {pj['doi']}" if pj["doi"] else "") if x]) + "\n")
+    if not a.dia:      # a ficha de citação e a do Zenodo são da edição mensal, a que não muda
+        gravar(cam(".zenodo.json"), json.dumps(sem({
+            "title": f"{pj['nome']}: edição {nome}", "description": f"<p>{descricao}</p><p>{pj['nome_em_ingles']}: who currently holds the mayor's office in each Brazilian municipality, with party, evidence grade, source, link and date. Built from public data only, updated whenever something changes, with a monthly edition to cite.</p>",
+            "upload_type": "dataset", "access_right": "open", "license": "cc-by-4.0", "language": "por", "version": nome, "publication_date": ed["retrato_de"], "creators": [{"name": quem}], "keywords": chaves}), ensure_ascii=False, indent=1) + "\n")
+        gravar(cam("CITATION.cff"), "\n".join([x for x in (
+            "cff-version: 1.2.0", 'message: "Se usar esta base, cite a edição."', "type: dataset", f"title: \"{pj['nome']}\"", "authors:", f"  - name: \"{quem}\"", f"version: \"{nome}\"", f"date-released: \"{ed['retrato_de']}\"",
+            f"license: {pj['licenca']}", f"repository-code: \"https://github.com/{pj['repositorio']}\"", f"url: \"{pj['pagina']}\"", f"doi: {pj['doi']}" if pj["doi"] else "") if x]) + "\n")
 
     # 3. apresentação e página
     com_foto = fotos_prontas(linhas)
     p = resumo["partido_por_prova"]
     iguais, total = (sum(c["diarios_graus"].get(g, [0, 0])[i] for g in "BC") for i in (0, 1))
     ano, mes = nome[:4], int(nome[5:7])
-    cita = f"{pj['nome']}. Edição {nome}, retrato de {br(ed['retrato_de'])}. {pj['responsavel'] + '. ' if pj['responsavel'] else ''}Disponível em: {'https://doi.org/' + pj['doi'] if pj['doi'] else pj['pagina']}."
+    rotulo = f"Retrato de {br(ed['retrato_de'])}, posterior à edição {ed['anterior']}" if a.dia else f"Edição {nome}, retrato de {br(ed['retrato_de'])}"
+    cita = f"{pj['nome']}. {rotulo}. {pj['responsavel'] + '. ' if pj['responsavel'] else ''}Disponível em: {'https://doi.org/' + pj['doi'] if pj['doi'] else pj['pagina']}."
     tamanhos = {e: tam(os.path.getsize(os.path.join(atual, f"prefeitos.{e}"))) for e in ("csv", "xlsx", "parquet")}
     ld = sem({"@context": "https://schema.org/", "@type": "Dataset", "name": pj["nome"], "alternateName": pj["nome_em_ingles"], "description": descricao, "url": pj["pagina"], "version": nome, "dateModified": ed["retrato_de"],
               "temporalCoverage": ed["retrato_de"], "spatialCoverage": {"@type": "Place", "name": "Brasil"}, "inLanguage": "pt-BR", "isAccessibleForFree": True, "license": "https://creativecommons.org/licenses/by/4.0/", "keywords": chaves,
@@ -351,7 +354,7 @@ def main():
     amostra = (f"Todo mês, 40 cidades sorteadas são conferidas às cegas, em fonte de fora dos últimos 60 dias. Na última amostra, {certas} de {lidas} nomes achados estavam certos"
                + (f", e {siglas[0]} de {sum(siglas)} siglas de partido" if sum(siglas) else "") + "; nas outras cidades não havia fonte recente.") if lidas else ""
     valores = {
-        "NOME": pj["nome"], "NOME_EN": pj["nome_em_ingles"], "EDICAO": nome, "RETRATO": br(ed["retrato_de"]), "MES": f"{MESES[mes - 1]} de {ano}", "MUNICIPIOS": mil(c["municipios"]), "CONFIRMADOS": mil(c["confirmados"]), "A_CONFIRMAR": mil(c["a_confirmar"]),
+        "NOME": pj["nome"], "NOME_EN": pj["nome_em_ingles"], "EDICAO": nome, "ROTULO": rotulo, "RETRATO": br(ed["retrato_de"]), "MES": f"{MESES[mes - 1]} de {ano}", "MUNICIPIOS": mil(c["municipios"]), "CONFIRMADOS": mil(c["confirmados"]), "A_CONFIRMAR": mil(c["a_confirmar"]),
         "PCT_CONFIRMADOS": pct(c["confirmados"], c["municipios"]), "FORA": mil(c["fora_do_eleito"]), "GRAU_A": mil(c["graus"]["A"]), "GRAU_B": mil(c["graus"]["B"]), "GRAU_C": mil(c["graus"]["C"]),
         "DIARIO_B": "{} de {}".format(*map(mil, c["diarios_graus"].get("B", [0, 0]))), "DIARIO_C": "{} de {}".format(*map(mil, c["diarios_graus"].get("C", [0, 0]))), "IGUAIS": mil(iguais), "COMPARADOS": mil(total),
         "PCT_IGUAIS": pct(iguais, total), "P_LIDO": mil(p["notícia ou ato"]), "P_TSE": mil(p["registro do TSE"]), "P_ELEICAO": mil(p["eleição"]), "P_NENHUM": mil(p["sem sigla"]), "PCT_ELEICAO": pct(p["eleição"], c["municipios"]),

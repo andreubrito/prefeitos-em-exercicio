@@ -1,0 +1,43 @@
+# Retrato do dia: lê a coleta diária, confere e publica só quando algo mudou (ferramentas/diario.py). Sem segredo e sem custo.
+# A coleta termina por volta das 7h30 de Brasília; o GitHub pode atrasar o horário abaixo em algumas horas.
+name: diario
+on:
+  schedule:
+    - cron: "43 11 * * *"     # 8h43 em Brasília
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Publicar mesmo sem mudança"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: diario
+jobs:
+  retrato:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: andreubrito/painel-governo
+          path: _painel
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r requirements.txt
+      - id: retrato
+        run: python ferramentas/diario.py --painel _painel ${{ inputs.forcar && '--forcar' || '' }}
+      - if: steps.retrato.outputs.frase
+        run: python testes/conferir.py
+      - if: steps.retrato.outputs.frase
+        env:
+          FRASE: ${{ steps.retrato.outputs.frase }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dados fotos pagina index.html README.md datapackage.json
+          git commit -m "$FRASE"
+          git push

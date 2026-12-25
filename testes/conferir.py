@@ -79,8 +79,16 @@ for nome in sorted(os.listdir(cam("dados", "edicoes"))) + [None]:
     with open(os.path.join(pasta, "edicao.json"), encoding="utf-8") as f:
         soma = json.load(f)["sha256"]
     confere(all(hashlib.sha256(open(os.path.join(pasta, a), "rb").read()).hexdigest() == h for a, h in soma.items()), f"arquivos de {nome or 'atual'} sem alteração desde a geração")
-with open(cam("dados", "edicoes", ed["edicao"], f"prefeitos-{ed['edicao']}.csv"), "rb") as a, open(cam("dados", "atual", "prefeitos.csv"), "rb") as b:
-    confere(a.read() == b.read(), "a edição mais nova é a que está no endereço fixo")
+edicoes = {}
+for nome in os.listdir(cam("dados", "edicoes")):
+    with open(cam("dados", "edicoes", nome, "edicao.json"), encoding="utf-8") as f:
+        edicoes[nome] = json.load(f)["retrato_de"]
+ultima = max(edicoes, key=lambda n: (edicoes[n], n))
+if ed["edicao"] in edicoes:
+    with open(cam("dados", "edicoes", ultima, f"prefeitos-{ultima}.csv"), "rb") as a, open(cam("dados", "atual", "prefeitos.csv"), "rb") as b:
+        confere(ed["edicao"] == ultima and a.read() == b.read(), "a edição mais nova é a que está no endereço fixo")
+else:
+    confere(ed["edicao"] == ed["retrato_de"] >= edicoes[ultima] and ed["anterior"] == ultima, f"retrato de {ed['retrato_de']}, posterior à edição {ultima}")
 soltos = [f for f in ("README.md", "index.html", "CITATION.cff") if "{{" in open(cam(f), encoding="utf-8").read()]
 confere(not soltos, "nenhum campo do modelo ficou sem preencher")
 confere(not pj["aberto"] or bool(pj["responsavel"] and pj["contato"]), "base aberta só com responsável e contato definidos" if pj["aberto"] else "versão de teste, com o aviso à vista")

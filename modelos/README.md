@@ -2,11 +2,11 @@
 
 {{AVISO}}
 
-Quem está no cargo de prefeito, hoje, em cada um dos {{MUNICIPIOS}} municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. A edição sai uma vez por mês e usa só dados públicos.
+Quem está no cargo de prefeito, hoje, em cada um dos {{MUNICIPIOS}} municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. Atualizada sempre que algo muda, com uma edição por mês para citar. Só dados públicos.
 
 O Tribunal Superior Eleitoral publica quem foi eleito. Os cadastros públicos que trazem o nome do prefeito demoram a registrar renúncias, mortes, cassações e novas eleições, ou não dizem a data da informação. Em {{FORA}} cidades, o prefeito já não é quem venceu em outubro de 2024.
 
-**Edição {{EDICAO}}, retrato de {{RETRATO}}:** {{CONFIRMADOS}} cidades confirmadas ({{PCT_CONFIRMADOS}}) e {{A_CONFIRMAR}} a confirmar.
+**{{ROTULO}}:** {{CONFIRMADOS}} cidades confirmadas ({{PCT_CONFIRMADOS}}) e {{A_CONFIRMAR}} a confirmar.
 
 Página com busca por cidade: {{PAGINA}}
 
@@ -18,7 +18,7 @@ Página com busca por cidade: {{PAGINA}}
 | Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | {{TAM_XLSX}} |
 | Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | {{TAM_PARQUET}} |
 
-Recortes prontos, da mesma edição:
+Recortes prontos, com os mesmos dados:
 
 | O que traz | Arquivo |
 |---|---|
@@ -26,7 +26,7 @@ Recortes prontos, da mesma edição:
 | Prefeitos por estado e partido, com quantos têm prova atual da sigla | [partidos.csv](dados/atual/partidos.csv) |
 | Um arquivo JSON por estado, para sites e aplicativos | [`uf/SP.json`](dados/atual/uf/SP.json), `uf/BA.json` e assim por diante |
 
-O endereço de todos eles não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
+O endereço de todos eles não muda e traz sempre o retrato mais novo. As edições de cada mês, que não mudam depois de publicadas, ficam em [`dados/edicoes`](dados/edicoes): use uma delas para citar ou repetir uma conta. O que mudou desde a última edição está em [`mudancas.csv`](dados/atual/mudancas.csv).
 
 **R**
 
