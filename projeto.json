@@ -1,11 +1,12 @@
 {
   "aberto": false,
+  "divulgado": false,
   "nome": "Prefeitos em exercício no Brasil",
   "nome_em_ingles": "Mayors in office in Brazil",
   "repositorio": "andreubrito/prefeitos-em-exercicio",
   "pagina": "https://andreubrito.github.io/prefeitos-em-exercicio",
-  "responsavel": "",
-  "contato": "",
+  "responsavel": "André Brito",
+  "contato": "https://github.com/andreubrito/prefeitos-em-exercicio/issues/new/choose",
   "licenca": "CC-BY-4.0",
   "doi": ""
 }

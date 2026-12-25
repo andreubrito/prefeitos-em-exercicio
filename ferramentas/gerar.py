@@ -13,7 +13,7 @@ Grava:
   dados/edicoes/     cada edição em CSV, que não muda depois de entregue
   dados/dicionario.csv, datapackage.json, CITATION.cff, .zenodo.json, README.md, index.html e pagina/dados.json
 
-Nome, responsável, contato, licença e DOI ficam em projeto.json.
+Nome, responsável, contato, licença e DOI ficam em projeto.json. Com "divulgado": false, a página pede aos buscadores para não a mostrarem.
 """
 import argparse
 import base64
@@ -41,10 +41,11 @@ COLUNAS = [
     ("enderecos", "string", "Endereço de cada fonte, na mesma ordem."),
     ("motivo_da_duvida", "string", "Por que o nome está a confirmar."),
     ("partido", "string", "Sigla mais recente encontrada para quem está no cargo. Leia sempre com a coluna partido_prova."),
-    ("partido_prova", "string", "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": a pessoa dirige o partido na cidade, no estado ou no país. \"eleição\": sigla em que concorreu, que pode ter mudado."),
+    ("partido_prova", "string", "De onde vem a sigla. \"notícia ou ato\": filiação publicada, com endereço. \"registro do TSE\": posto de direção no partido, contribuição como filiado ou candidatura em 2026, segundo o TSE. \"eleição\": sigla em que concorreu, que pode ter mudado."),
     ("partido_fonte", "string", "Quem informou a sigla."),
     ("partido_data", "string", "Data da fonte da sigla."),
     ("partido_endereco", "string", "Endereço da notícia ou do ato de filiação."),
+    ("partido_duvida", "string", "Preenchida quando duas fontes do partido discordam: diz qual é a outra sigla e a data dela. Vazia nos demais casos."),
     ("eleito", "string", "Quem venceu a última eleição para prefeito, segundo o TSE."),
     ("partido_do_eleito", "string", "Partido do eleito na data da eleição."),
     ("eleito_em", "date", "Data da eleição."),
@@ -120,7 +121,7 @@ def excel(linhas, projeto, edicao, caminho):
     for x in linhas:
         a.append([int(x[c]) if c in INTEIROS and x[c] else x[c] or None for c in NOMES])
     larguras = dict(ibge=10, municipio=26, uf=5, populacao=11, prefeito=36, nome_de_urna=26, situacao=26, desde=12, grau_de_prova=9, conferido_em=12, fontes=40, enderecos=30, motivo_da_duvida=36, partido=16, partido_prova=18, partido_fonte=30,
-                    partido_data=12, partido_endereco=30, eleito=36, partido_do_eleito=16, eleito_em=12, vice_da_chapa=36, partido_do_vice=16, sq_candidato=15, candidatura_ano=10, candidatura_cargo=18, candidatura_data=12)
+                    partido_data=12, partido_endereco=30, partido_duvida=36, eleito=36, partido_do_eleito=16, eleito_em=12, vice_da_chapa=36, partido_do_vice=16, sq_candidato=15, candidatura_ano=10, candidatura_cargo=18, candidatura_data=12)
     for i, c in enumerate(NOMES, 1):
         z = a.cell(1, i)
         z.font, z.fill, z.alignment = Font(name="Arial", size=10, bold=True, color="FFFFFF"), PatternFill("solid", fgColor="0A6B7E"), Alignment(vertical="center")
@@ -189,13 +190,18 @@ def da_pagina(linhas, edicao, projeto, mudancas, tamanhos, com_foto):
             fontes.append([t(m[1] if m else n), m[2] if m else "", t(e)])
         saida.append([x["ibge"], x["municipio"], x["uf"], int(x["populacao"] or 0), x["prefeito"], x["nome_de_urna"], t(x["situacao"]), x["desde"], x["grau_de_prova"], x["conferido_em"], fontes, x["motivo_da_duvida"],
                       x["partido"], t(x["partido_prova"]), t(x["partido_fonte"]), x["partido_data"], t(x["partido_endereco"]), x["eleito"], x["partido_do_eleito"], x["eleito_em"],
-                      x["sq_candidato"], int(x["candidatura_ano"] or 0), t(x["candidatura_cargo"]), t(x["candidatura_data"]), int(x["ibge"] in com_foto)])
+                      x["sq_candidato"], int(x["candidatura_ano"] or 0), t(x["candidatura_cargo"]), t(x["candidatura_data"]), int(x["ibge"] in com_foto), x["partido_duvida"]])
     c = edicao["cobertura"]
     return {"edicao": edicao["edicao"], "retrato_de": edicao["retrato_de"], "aberto": projeto["aberto"], "cobertura": {k: c[k] for k in ("municipios", "confirmados", "a_confirmar", "graus", "partidos_por", "diarios_graus", "fora_do_eleito")},
             "mudancas": len(mudancas), "tamanhos": tamanhos, "ufs": UFS, "textos": tab,
             "campos": ["ibge", "municipio", "uf", "populacao", "prefeito", "urna", "situacao", "desde", "grau", "conferido", "fontes", "motivo", "partido", "prova", "partido_fonte", "partido_data", "partido_url", "eleito", "eleito_partido", "eleito_em",
-                       "sq", "cand_ano", "cand_cargo", "cand_data", "foto"],
+                       "sq", "cand_ano", "cand_cargo", "cand_data", "foto", "duvida"],
             "linhas": saida}
+
+
+def siglas_da_amostra(c):
+    """[certas, erradas] entre as siglas conferidas com matéria publicada depois da eleição."""
+    return c.get("auditoria_partido") or [0, 0]
 
 
 def tam(b):
@@ -233,7 +239,8 @@ def main():
     parquet(os.path.join(atual, "prefeitos.csv"), os.path.join(atual, "prefeitos.parquet"))
     resumo = {"edicao": nome, "retrato_de": ed["retrato_de"], "anterior": ed["anterior"], "municipios": c["municipios"], "confirmados": c["confirmados"], "a_confirmar": c["a_confirmar"], "graus": c["graus"],
               "partido_por_prova": {"notícia ou ato": c["partidos_por"].get("lido", 0), "registro do TSE": c["partidos_por"].get("tse", 0), "eleição": c["partidos_por"].get("eleicao", 0), "sem sigla": c["partidos_por"].get("nenhum", 0)},
-              "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "mudancas": len(mudancas)}
+              "partido_com_fontes_em_conflito": c.get("partido_em_duvida", 0),
+              "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "amostra_de_partido": siglas_da_amostra(c), "mudancas": len(mudancas)}
     for d in (pasta, atual):
         soma = {n: hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() for n in sorted(os.listdir(d)) if n != "edicao.json"}
         gravar(os.path.join(d, "edicao.json"), json.dumps(resumo | {"sha256": soma}, ensure_ascii=False, indent=1) + "\n")
@@ -272,17 +279,24 @@ def main():
               "creator": {"@type": "Person", "name": pj["responsavel"]} if pj["responsavel"] else None, "identifier": f"https://doi.org/{pj['doi']}" if pj["doi"] else None, "variableMeasured": NOMES,
               "distribution": [{"@type": "DataDownload", "encodingFormat": m, "contentUrl": f"{pj['pagina']}/dados/atual/prefeitos.{e}"} for e, m in
                                (("csv", "text/csv"), ("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"), ("parquet", "application/vnd.apache.parquet"))]})
-    correcao = (f"Escreva para {pj['contato']}" if "@" in pj["contato"] else f"Use {pj['contato']}") + ", com a cidade, o nome certo e uma prova com data: ato oficial, decisão ou notícia." if pj["contato"] else \
-        "O endereço para correções será definido antes da abertura."
+    com_prova = "com a cidade, o nome certo e uma prova com data: ato oficial, decisão ou notícia."
+    correcao = lambda elo: "O endereço para correções será definido antes da abertura." if not pj["contato"] else \
+        f"Escreva para {pj['contato']}, {com_prova}" if "@" in pj["contato"] else f"Use o {elo}, {com_prova} É preciso ter conta no GitHub."
+    elos = {"README.md": f"[formulário de correção]({pj['contato']})", "index.html": f'<a href="{pj["contato"]}">formulário de correção</a>'}
+    certas, lidas = c["auditoria_ultima"]
+    siglas = siglas_da_amostra(c)
+    amostra = (f"Todo mês, 40 cidades sorteadas são conferidas às cegas, em fonte de fora dos últimos 60 dias. Na última amostra, {certas} de {lidas} nomes achados estavam certos"
+               + (f", e {siglas[0]} de {sum(siglas)} siglas de partido" if sum(siglas) else "") + "; nas outras cidades não havia fonte recente.") if lidas else ""
     valores = {
         "NOME": pj["nome"], "NOME_EN": pj["nome_em_ingles"], "EDICAO": nome, "RETRATO": br(ed["retrato_de"]), "MES": f"{MESES[mes - 1]} de {ano}", "MUNICIPIOS": mil(c["municipios"]), "CONFIRMADOS": mil(c["confirmados"]), "A_CONFIRMAR": mil(c["a_confirmar"]),
         "PCT_CONFIRMADOS": pct(c["confirmados"], c["municipios"]), "FORA": mil(c["fora_do_eleito"]), "GRAU_A": mil(c["graus"]["A"]), "GRAU_B": mil(c["graus"]["B"]), "GRAU_C": mil(c["graus"]["C"]),
         "DIARIO_B": "{} de {}".format(*map(mil, c["diarios_graus"].get("B", [0, 0]))), "DIARIO_C": "{} de {}".format(*map(mil, c["diarios_graus"].get("C", [0, 0]))), "IGUAIS": mil(iguais), "COMPARADOS": mil(total),
         "PCT_IGUAIS": pct(iguais, total), "P_LIDO": mil(p["notícia ou ato"]), "P_TSE": mil(p["registro do TSE"]), "P_ELEICAO": mil(p["eleição"]), "P_NENHUM": mil(p["sem sigla"]), "PCT_ELEICAO": pct(p["eleição"], c["municipios"]),
-        "PAGINA": pj["pagina"], "REPOSITORIO": f"https://github.com/{pj['repositorio']}", "CITACAO": cita, "CORRECAO": correcao, "TAM_CSV": tamanhos["csv"], "TAM_XLSX": tamanhos["xlsx"], "TAM_PARQUET": tamanhos["parquet"], "DESCRICAO": descricao,
+        "PAGINA": pj["pagina"], "REPOSITORIO": f"https://github.com/{pj['repositorio']}", "CITACAO": cita, "AMOSTRA": amostra, "DUVIDAS": mil(c.get("partido_em_duvida", 0)), "DEPOIS": mil(c.get("partido_depois_da_eleicao", 0)), "TAM_CSV": tamanhos["csv"], "TAM_XLSX": tamanhos["xlsx"], "TAM_PARQUET": tamanhos["parquet"], "DESCRICAO": descricao,
         "N_COLUNAS": str(len(COLUNAS)), "FOTOS": mil(len(com_foto)), "AVISO": "" if pj["aberto"] else "Versão de teste, ainda não aberta ao público.", "COLUNAS": "\n".join(f"| `{n}` | {d} |" for n, _, d in COLUNAS), "JSONLD": json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c"),
-        "ROBOS": "" if pj["aberto"] else '<meta name="robots" content="noindex">'}
+        "ROBOS": "" if pj["aberto"] and pj.get("divulgado") else '<meta name="robots" content="noindex">'}
     for modelo in ("README.md", "index.html"):
+        valores["CORRECAO"] = correcao(elos[modelo])
         with open(cam("modelos", modelo), encoding="utf-8") as f:
             s = f.read()
         s = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: valores[m[1]], s)

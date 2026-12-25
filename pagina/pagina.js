@@ -8,9 +8,9 @@
   const link = (u, t) => /^https?:\/\//.test(u) ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t);
   const PARTIDOS = { REPUBLICANOS: 'Republicanos', SOLIDARIEDADE: 'Solidariedade', PODE: 'Podemos', AVANTE: 'Avante', 'UNIÃO': 'União Brasil', CIDADANIA: 'Cidadania', REDE: 'Rede', NOVO: 'Novo', MOBILIZA: 'Mobiliza', AGIR: 'Agir', DEMOCRATA: 'Democrata' };
   const partido = s => PARTIDOS[s] || s || '';
-  const DUVIDA = 'a confirmar', ELEITO = 'eleito em 2024', POR = innerWidth <= 760 ? 20 : 50;
+  const CONFLITO = 'fontes discordam', DUVIDA = 'a confirmar', ELEITO = 'eleito em 2024', POR = innerWidth <= 760 ? 20 : 50;
   const GRAUS = { A: 'ato assinado, ou notícia ou ato lido, com data', B: 'dois cadastros públicos ou mais com o mesmo nome', C: 'um cadastro público só' };
-  const PROVAS = { 'notícia ou ato': 'filiação publicada', 'registro do TSE': 'dirige o partido, segundo o TSE', 'eleição': 'sigla da eleição, pode ter mudado' };
+  const PROVAS = { 'notícia ou ato': 'filiação publicada', 'registro do TSE': 'registro do TSE', 'eleição': 'sigla da eleição, pode ter mudado' };
   let D, L = [], porIbge = {}, pag = 0, ordem = ['populacao', -1], escolhida = '';
 
   const nome = x => x.urna || x.prefeito;
@@ -23,8 +23,8 @@
     const linhas = [];
     if (x.situacao !== DUVIDA) {
       const p = x.partido ? esc(partido(x.partido)) : 'Sem sigla atual conhecida';
-      const de = x.prova ? PROVAS[x.prova] || x.prova : x.partido_fonte;
-      linhas.push(['Partido', `${p}<small>${x.partido_url ? link(x.partido_url, x.partido_fonte || de) : esc(de)}${x.partido_data ? ', ' + br(x.partido_data) : ''}</small>`]);
+      const de = x.prova === 'registro do TSE' ? x.partido_fonte : PROVAS[x.prova] || x.prova || x.partido_fonte;
+      linhas.push(['Partido', `${p}<small>${x.partido_url ? link(x.partido_url, x.partido_fonte || de) : esc(de)}${x.partido_data ? ', ' + br(x.partido_data) : ''}</small>${x.duvida ? `<small class="outra">${esc(x.duvida)}</small>` : ''}`]);
       linhas.push(['Grau de prova', `${esc(x.grau)}<small>${esc(GRAUS[x.grau])}</small>`]);
       linhas.push([x.fontes.length > 1 ? 'Fontes do nome' : 'Fonte do nome', `<ul>${x.fontes.map(f => `<li>${link(f[2], f[0])}${f[1] ? `<small>${br(f[1])}</small>` : ''}</li>`).join('')}</ul>`]);
     }
@@ -66,7 +66,7 @@
   const valor = id => $(id).value;
   function filtradas() {
     const [uf, sit, part, prova, grau] = ['f-uf', 'f-sit', 'f-part', 'f-prova', 'f-grau'].map(valor);
-    const r = L.filter(x => (!uf || x.uf === uf) && (!sit || (sit === 'mudou' ? x.situacao !== ELEITO && x.situacao !== DUVIDA : x.situacao === sit)) && (!part || x.partido === part) && (!prova || x.prova === prova) && (!grau || x.grau === grau));
+    const r = L.filter(x => (!uf || x.uf === uf) && (!sit || (sit === 'mudou' ? x.situacao !== ELEITO && x.situacao !== DUVIDA : x.situacao === sit)) && (!part || x.partido === part) && (!prova || (prova === CONFLITO ? x.duvida : x.prova === prova)) && (!grau || x.grau === grau));
     const [c, s] = ordem, k = x => c === 'populacao' ? x.populacao : c === 'municipio' ? x.kc : c === 'prefeito' ? limpo(nome(x)) : c === 'partido' ? partido(x.partido) : x[c] || '';
     return r.map(x => [k(x), x]).sort((a, b) => (c !== 'populacao' && (a[0] === '') - (b[0] === '')) || (a[0] > b[0] ? s : a[0] < b[0] ? -s : 0) || b[1].populacao - a[1].populacao).map(a => a[1]);
   }
@@ -75,15 +75,15 @@
     pag = Math.min(Math.max(pag, 0), n - 1);
     $('conta').textContent = r.length === 1 ? '1 cidade' : `${mil(r.length)} cidades`;
     $('csv').disabled = !r.length;
-    $('tabela').tBodies[0].innerHTML = r.slice(pag * POR, pag * POR + POR).map(x => `<tr><td><a href="?cidade=${x.ibge}" data-c="${x.ibge}">${esc(x.municipio)}, ${x.uf}</a></td><td>${x.situacao === DUVIDA ? '<span class="aconf">A confirmar</span>' : `<span class="pes">${foto(x, 'mini', true)}<span>${esc(nome(x))}</span></span>`}</td><td>${x.situacao === DUVIDA ? `<small>${esc(x.motivo)}</small>` : esc(x.situacao) + (x.desde ? `<small>desde ${br(x.desde)}</small>` : '')}</td><td>${x.situacao === DUVIDA ? '' : `${esc(partido(x.partido)) || 'sem sigla'}<small>${esc(x.prova || x.partido_fonte)}</small>`}</td><td>${x.grau ? 'grau ' + x.grau : ''}</td><td>${br(x.conferido)}</td></tr>`).join('') || '<tr><td colspan="6">Nenhuma cidade com esses filtros.</td></tr>';
+    $('tabela').tBodies[0].innerHTML = r.slice(pag * POR, pag * POR + POR).map(x => `<tr><td><a href="?cidade=${x.ibge}" data-c="${x.ibge}">${esc(x.municipio)}, ${x.uf}</a></td><td>${x.situacao === DUVIDA ? '<span class="aconf">A confirmar</span>' : `<span class="pes">${foto(x, 'mini', true)}<span>${esc(nome(x))}</span></span>`}</td><td>${x.situacao === DUVIDA ? `<small>${esc(x.motivo)}</small>` : esc(x.situacao) + (x.desde ? `<small>desde ${br(x.desde)}</small>` : '')}</td><td>${x.situacao === DUVIDA ? '' : `${esc(partido(x.partido)) || 'sem sigla'}<small>${esc(x.prova || x.partido_fonte)}${x.duvida ? ', com outra fonte em contrário' : ''}</small>`}</td><td>${x.grau ? 'grau ' + x.grau : ''}</td><td>${br(x.conferido)}</td></tr>`).join('') || '<tr><td colspan="6">Nenhuma cidade com esses filtros.</td></tr>';
     $('pagina').textContent = `${pag + 1} de ${mil(n)}`;
     $('antes').disabled = pag === 0;
     $('depois').disabled = pag >= n - 1;
     document.querySelectorAll('#tabela thead button').forEach(b => { const th = b.parentNode; b.dataset.o === ordem[0] ? th.setAttribute('aria-sort', ordem[1] > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'); });
   }
   function baixar() {
-    const cols = ['ibge', 'municipio', 'uf', 'populacao', 'prefeito', 'nome_de_urna', 'situacao', 'desde', 'grau_de_prova', 'conferido_em', 'fontes', 'enderecos', 'motivo_da_duvida', 'partido', 'partido_prova', 'partido_fonte', 'partido_data', 'partido_endereco', 'eleito', 'partido_do_eleito', 'eleito_em', 'sq_candidato', 'candidatura_ano', 'candidatura_cargo', 'candidatura_data'];
-    const linha = x => [x.ibge, x.municipio, x.uf, x.populacao, x.prefeito, x.urna, x.situacao, x.desde, x.grau, x.conferido, x.fontes.map(f => f[0] + (f[1] ? ` (${f[1]})` : '')).join(' | '), x.fontes.map(f => f[2]).join(' | '), x.motivo, x.partido, x.prova, x.partido_fonte, x.partido_data, x.partido_url, x.eleito, x.eleito_partido, x.eleito_em, x.sq, x.cand_ano || '', x.cand_cargo, x.cand_data];
+    const cols = ['ibge', 'municipio', 'uf', 'populacao', 'prefeito', 'nome_de_urna', 'situacao', 'desde', 'grau_de_prova', 'conferido_em', 'fontes', 'enderecos', 'motivo_da_duvida', 'partido', 'partido_prova', 'partido_fonte', 'partido_data', 'partido_endereco', 'partido_duvida', 'eleito', 'partido_do_eleito', 'eleito_em', 'sq_candidato', 'candidatura_ano', 'candidatura_cargo', 'candidatura_data'];
+    const linha = x => [x.ibge, x.municipio, x.uf, x.populacao, x.prefeito, x.urna, x.situacao, x.desde, x.grau, x.conferido, x.fontes.map(f => f[0] + (f[1] ? ` (${f[1]})` : '')).join(' | '), x.fontes.map(f => f[2]).join(' | '), x.motivo, x.partido, x.prova, x.partido_fonte, x.partido_data, x.partido_url, x.duvida, x.eleito, x.eleito_partido, x.eleito_em, x.sq, x.cand_ano || '', x.cand_cargo, x.cand_data];
     const campo = v => /[",\n]/.test(v = String(v ?? '')) ? `"${v.replace(/"/g, '""')}"` : v;
     guardar(new Blob(['\ufeff' + [cols, ...filtradas().map(linha)].map(l => l.map(campo).join(',')).join('\n') + '\n'], { type: 'text/csv' }), `prefeitos-${D.edicao}-selecao.csv`);
   }
@@ -176,7 +176,7 @@
     opcoes('f-uf', Object.entries(d.ufs).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')));
     opcoes('f-sit', Object.entries(conta(L, x => x.situacao)).sort((a, b) => b[1] - a[1]).map(([k]) => [k, k[0].toUpperCase() + k.slice(1)]));
     opcoes('f-part', Object.keys(conta(L, x => x.partido)).map(k => [k, partido(k)]).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR')));
-    opcoes('f-prova', Object.keys(PROVAS).map(k => [k, k[0].toUpperCase() + k.slice(1)]));
+    opcoes('f-prova', [...Object.keys(PROVAS), CONFLITO].map(k => [k, k[0].toUpperCase() + k.slice(1)]));
     const u = new URLSearchParams(location.search);
     for (const k in NA_URL) if (u.get(k) && [...$(NA_URL[k]).options].some(o => o.value === u.get(k))) $(NA_URL[k]).value = u.get(k);
     const x = porIbge[u.get('cidade')];

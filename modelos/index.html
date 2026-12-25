@@ -62,7 +62,7 @@
   </div>
   <div>
     <h2>De onde vem o partido</h2>
-    <p class="nota">Nenhum órgão publica a filiação atual dos prefeitos. Por isso, cada sigla diz de onde veio. Em {{PCT_ELEICAO}} das cidades só se conhece a sigla da eleição, que pode ter mudado.</p>
+    <p class="nota">Nenhum órgão publica a filiação atual dos prefeitos. Por isso, cada sigla diz de onde veio: matéria de filiação, registro do TSE (posto de direção ou contribuição de filiado) ou só a eleição, que pode ter mudado e é o caso de {{PCT_ELEICAO}} das cidades. Em {{DUVIDAS}}, duas fontes discordam, e a ficha avisa.</p>
     <div class="barras larga" id="provas"></div>
     <h2 class="mais">Prefeitos por partido</h2>
     <p class="nota">A parte cheia tem prova de filiação: notícia, ato ou registro do TSE. A clara só tem a sigla da eleição. Clique no partido para ver a lista.</p>
@@ -101,6 +101,7 @@ prefeitos = pd.read_csv(
       <p>Todo mês, a base cruza os diários oficiais, dois cadastros federais, os sites das prefeituras e o noticiário. Uma fonte sozinha nunca troca o nome. Duas fontes diferentes, ou um ato lido, trocam.</p>
       <p>Quando as fontes discordam, a cidade sai <b>a confirmar</b>, sem nome e com o motivo. Um nome errado é pior que uma dúvida.</p>
       <p>Para medir o erro, a conta é refeita só com os cadastros e comparada com quem assinou ato no diário oficial: {{IGUAIS}} de {{COMPARADOS}} nomes iguais ({{PCT_IGUAIS}}).</p>
+      <p>{{AMOSTRA}}</p>
       <p><a href="{{REPOSITORIO}}/blob/main/METODO.md">Ler o método completo</a></p>
     </div>
     <div class="tabela"><table class="graus">
@@ -125,7 +126,7 @@ prefeitos = pd.read_csv(
 <section class="larg duas" id="erro">
   <div>
     <h2>Apontar um erro</h2>
-    <p>{{CORRECAO}} Os dados de quem avisa não são publicados.</p>
+    <p>{{CORRECAO}} O aviso fica público no GitHub: não escreva telefone, e-mail nem documento de ninguém.</p>
   </div>
   <div>
     <h2>Como citar</h2>

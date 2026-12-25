@@ -58,9 +58,11 @@ A pasta [`fotos`](fotos) tem {{FOTOS}} fotos de quem está no cargo, em `fotos/<
    | Prova | Cidades |
    |---|---|
    | notícia ou ato de filiação | {{P_LIDO}} |
-   | registro do TSE, para quem dirige o partido | {{P_TSE}} |
+   | registro do TSE: posto de direção no partido, contribuição de filiado ou candidatura em 2026 | {{P_TSE}} |
    | só a eleição, e pode ter mudado | {{P_ELEICAO}} |
    | sem sigla | {{P_NENHUM}} |
+
+   Em {{DEPOIS}} cidades a prova é posterior à eleição de 2024. Em {{DUVIDAS}}, duas fontes discordam, e a coluna `partido_duvida` diz qual é a outra sigla.
 
 3. **É o retrato de um dia.** Afastamento e cassação se revertem com frequência, e uma troca das últimas semanas pode não aparecer.
 
@@ -74,7 +76,11 @@ Cada nome tem um grau de prova.
 | B | Dois cadastros públicos ou mais com o mesmo nome | {{GRAU_B}} | {{DIARIO_B}} |
 | C | Um cadastro público só | {{GRAU_C}} | {{DIARIO_C}} |
 
-A última coluna refaz a conta sem os diários, só com os cadastros, e compara o nome com o de quem assinou ato oficial. O método inteiro, com as regras de cada caso, está em [`METODO.md`](METODO.md).
+A última coluna refaz a conta sem os diários, só com os cadastros, e compara o nome com o de quem assinou ato oficial.
+
+{{AMOSTRA}}
+
+O método inteiro, com as regras de cada caso, está em [`METODO.md`](METODO.md).
 
 ## Colunas
 
@@ -86,7 +92,7 @@ A mesma lista está em [`dados/dicionario.csv`](dados/dicionario.csv) e, para pr
 
 ## Apontar um erro
 
-{{CORRECAO}} Com prova, a correção entra na edição seguinte ou numa revisão numerada. Os dados de quem avisa não são publicados.
+{{CORRECAO}} Com prova, a correção entra na edição seguinte ou numa revisão numerada. O aviso fica público no GitHub: não escreva telefone, e-mail nem documento de ninguém.
 
 ## Citar
 

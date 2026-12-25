@@ -66,6 +66,7 @@ main>section.larg:not(:last-child)::after{content:"";position:absolute;inset:aut
 .ficha dt{color:var(--sec);font-size:15px}
 .ficha dd{margin:0}
 .ficha dd small{display:block;color:var(--sec);font-size:14px;line-height:1.45}
+.ficha dd small.outra{color:var(--atencao)}
 .ficha dd ul{list-style:none;margin:0;padding:0}
 .ficha dd li+li{margin-top:6px}
 .duvida{background:var(--atencao-lav);color:var(--atencao);border-radius:8px;padding:12px 14px;margin-bottom:20px;max-width:none}
