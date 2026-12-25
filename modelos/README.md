@@ -108,7 +108,7 @@ A mesma lista está em [`dados/dicionario.csv`](dados/dicionario.csv) e, para pr
 
 ## Licença e fontes
 
-Os dados estão sob a licença [Creative Commons Atribuição 4.0](LICENSE): qualquer uso é permitido, com crédito. As fontes são o Tribunal Superior Eleitoral (eleitos, candidaturas e fotos), o CadSUAS (Ministério do Desenvolvimento e Assistência Social), o DigiSUS (Ministério da Saúde), os diários oficiais dos municípios, os sites das prefeituras, a lista de notícias do [GDELT](https://www.gdeltproject.org/), o IBGE e, em cada caso lido, a matéria ou o ato indicado na linha.
+Os dados estão sob a licença [Creative Commons Atribuição 4.0](LICENSE): qualquer uso é permitido, com crédito. As fontes são o Tribunal Superior Eleitoral (eleitos, candidaturas, fotos e registros de partido; a lista de filiados vem da cópia aberta pela [Base dos Dados](https://basedosdados.org/dataset/e68b1cfd-ca29-4bdc-b687-424d9c59760e)), o CadSUAS (Ministério do Desenvolvimento e Assistência Social), o DigiSUS (Ministério da Saúde), os diários oficiais dos municípios, os sites das prefeituras, a lista de notícias do [GDELT](https://www.gdeltproject.org/), o IBGE e, em cada caso lido, a matéria ou o ato indicado na linha.
 
 A base não traz telefone, e-mail, documento, endereço de pessoa nem avaliação política.
 
