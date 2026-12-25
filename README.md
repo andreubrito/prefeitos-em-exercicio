@@ -1,10 +1,10 @@
 # Prefeitos em exercício no Brasil
 
-Quem está no cargo de prefeito, hoje, em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. A edição sai uma vez por mês e usa só dados públicos.
+Quem está no cargo de prefeito, hoje, em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, fonte, endereço e data. Atualizada sempre que algo muda, com uma edição por mês para citar. Só dados públicos.
 
 O Tribunal Superior Eleitoral publica quem foi eleito. Os cadastros públicos que trazem o nome do prefeito demoram a registrar renúncias, mortes, cassações e novas eleições, ou não dizem a data da informação. Em 174 cidades, o prefeito já não é quem venceu em outubro de 2024.
 
-**Edição 2026-12-r3, retrato de 25/12/2026:** 5.514 cidades confirmadas (99,0%) e 55 a confirmar.
+**Retrato de 25/12/2026, posterior à edição 2026-12-r3:** 5.514 cidades confirmadas (99,0%) e 55 a confirmar.
 
 Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercicio
 
@@ -13,10 +13,10 @@ Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercic
 | Formato | Arquivo | Tamanho |
 |---|---|---|
 | CSV | [prefeitos.csv](dados/atual/prefeitos.csv) | 2,4 MB |
-| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 962 KB |
+| Excel | [prefeitos.xlsx](dados/atual/prefeitos.xlsx) | 960 KB |
 | Parquet | [prefeitos.parquet](dados/atual/prefeitos.parquet) | 410 KB |
 
-Recortes prontos, da mesma edição:
+Recortes prontos, com os mesmos dados:
 
 | O que traz | Arquivo |
 |---|---|
@@ -24,7 +24,7 @@ Recortes prontos, da mesma edição:
 | Prefeitos por estado e partido, com quantos têm prova atual da sigla | [partidos.csv](dados/atual/partidos.csv) |
 | Um arquivo JSON por estado, para sites e aplicativos | [`uf/SP.json`](dados/atual/uf/SP.json), `uf/BA.json` e assim por diante |
 
-O endereço de todos eles não muda e traz sempre a última edição. As anteriores ficam em [`dados/edicoes`](dados/edicoes), e a lista do que mudou de um mês para o outro, em [`mudancas.csv`](dados/atual/mudancas.csv).
+O endereço de todos eles não muda e traz sempre o retrato mais novo. As edições de cada mês, que não mudam depois de publicadas, ficam em [`dados/edicoes`](dados/edicoes): use uma delas para citar ou repetir uma conta. O que mudou desde a última edição está em [`mudancas.csv`](dados/atual/mudancas.csv).
 
 **R**
 
@@ -129,7 +129,7 @@ Use o [formulário de correção](https://github.com/andreubrito/prefeitos-em-ex
 
 ## Citar
 
-> Prefeitos em exercício no Brasil. Edição 2026-12-r3, retrato de 25/12/2026. André Brito. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.
+> Prefeitos em exercício no Brasil. Retrato de 25/12/2026, posterior à edição 2026-12-r3. André Brito. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.
 
 ## Licença e fontes
 

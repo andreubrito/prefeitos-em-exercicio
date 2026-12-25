@@ -1,8 +1,8 @@
 {
  "name": "prefeitos-em-exercicio",
  "title": "Prefeitos em exercício no Brasil",
- "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Edição mensal, feita só com dados públicos.",
- "version": "2026-12-r3",
+ "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Atualizada sempre que algo muda, com edição mensal para citar. Feita só com dados públicos.",
+ "version": "2026-12-25",
  "created": "2026-12-25",
  "homepage": "https://andreubrito.github.io/prefeitos-em-exercicio",
  "keywords": [

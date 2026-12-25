@@ -1,7 +1,7 @@
 {
- "edicao": "2026-12-r3",
+ "edicao": "2026-12-25",
  "retrato_de": "2026-12-25",
- "anterior": "2026-12-r2",
+ "anterior": "2026-12-r3",
  "municipios": 5569,
  "confirmados": 5514,
  "a_confirmar": 55,
@@ -36,13 +36,13 @@
   12,
   0
  ],
- "mudancas": 88,
+ "mudancas": 0,
  "sha256": {
-  "mudancas.csv": "7b1777a2ef5d0d9446a90811c829ca0fbb3013742e3cd930271944bf267ff54a",
+  "mudancas.csv": "91e3de65d172c0e90aa4e736326430e584ec1f537818a74193e5fd91b87a21d2",
   "partidos.csv": "7f7048aa3bb1fd6512dfcadbb26b4e4fc0009f5463d408d1bddca9becdb98624",
-  "prefeitos.csv": "6585f986dce61ac3a0ba08bc1011bbc4bc892049d720d9fabd26d63320e35e1a",
-  "prefeitos.parquet": "0eb3df5775d8890ce84cdec9e3396802cf37e6636b2fe0fdd0feec3527a7d273",
-  "prefeitos.xlsx": "97cac05aed2426317bca050f445a9aaa968dc53f935bd0269738bcd814b1c305",
-  "trocas.csv": "22a7a6856bc6a78173544cc5e42a0789232d0b9b8b2bc48bb4191c296b306e71"
+  "prefeitos.csv": "0a31a748c5cd86ba6506633cb74f29ca5c4c44daad62bf6e5269a0a2fc83da92",
+  "prefeitos.parquet": "f20378823a8836b4835ea7cb34f4b9269174e8b9a1db327442765750ed68bfac",
+  "prefeitos.xlsx": "7feb174f813e2d9fd3e795c0c6535dbb118193a16dd2d4351d1bcd989d083a7c",
+  "trocas.csv": "9e4fa58fd91b412b79e6769e312ab088a827f209fd423056b1c46da88b15c25a"
  }
 }
