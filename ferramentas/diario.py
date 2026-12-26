@@ -8,7 +8,7 @@ Uso, a partir da raiz do repositório:
   --forcar   publica mesmo sem mudança
 
 A coleta roda todo dia no painel e a base inteira sai em painel-governo.vercel.app/recortes. Este programa a lê, passa pelas mesmas
-conferências da edição do mês e compara com o que está publicado. Só publica se mudou um prefeito, um partido ou uma dúvida, ou se
+conferências da edição do mês e compara com o que está publicado. Só publica se mudou um prefeito, um partido, uma dúvida ou o motivo de uma saída, ou se
 o retrato publicado tem uma semana: as datas de conferência mudam todo dia, e um envio por dia só por causa delas encheria o histórico.
 Escreve em GITHUB_OUTPUT a frase do envio; sem mudança, não escreve nada. Conferência que falha encerra com erro, e nada muda.
 """
@@ -46,10 +46,18 @@ def o_que_mudou(antes, agora):
     return collections.Counter(c for i, x in agora.items() for c in IMPORTA if antes[i][c] != x[c])
 
 
+def saidas(caminho, sep):
+    """Quem saiu, quando, por quê e onde está escrito, sem as colunas que só descrevem."""
+    if not os.path.exists(caminho):         # retrato publicado antes de 26/12/2026, quando o arquivo nasceu
+        return set()
+    with open(caminho, encoding="utf-8-sig", newline="") as f:
+        return {tuple(x[c] for c in ("ibge", "saiu", "motivo", "saiu_em", "saiu_ate", "endereco")) for x in csv.DictReader(f, delimiter=sep)}
+
+
 def frase(dia, mudou):
-    nomes = {"prefeito": ("prefeito", "prefeitos"), "partido": ("partido", "partidos")}
+    nomes = {"prefeito": ("prefeito", "prefeitos"), "partido": ("partido", "partidos"), "saída": ("saída", "saídas")}
     partes = [f"{mudou[c]} {nomes[c][mudou[c] > 1]}" for c in nomes if mudou[c]]
-    return f"data: retrato de {dia[8:]}/{dia[5:7]}/{dia[:4]}" + (f", com mudança em {' e '.join(partes)}" if partes else "")
+    return f"data: retrato de {dia[8:]}/{dia[5:7]}/{dia[:4]}" + (f", com mudança em {', '.join(partes)}" if partes else "")
 
 
 def main():
@@ -67,7 +75,9 @@ def main():
         if idade <= 0 and not a.forcar:
             return print(f"O retrato do painel é de {dia}, e o publicado, de {publicado['retrato_de']}: nada a fazer.")
         mudou = o_que_mudou(ler_csv(os.path.join(RAIZ, "dados", "atual", "prefeitos.csv"), ","), ler_csv(os.path.join(tmp, dia, f"prefeitos-em-exercicio-{dia}.csv"), ";"))
-        print(f"Desde o retrato de {publicado['retrato_de']}: {dict(mudou) or 'nenhuma mudança de prefeito, partido ou dúvida'}")
+        novas = {x[0] for x in saidas(os.path.join(RAIZ, "dados", "atual", "saidas.csv"), ",") ^ saidas(os.path.join(tmp, dia, f"saidas-{dia}.csv"), ";")}
+        mudou |= collections.Counter({"saída": len(novas)} if novas else {})
+        print(f"Desde o retrato de {publicado['retrato_de']}: {dict(mudou) or 'nenhuma mudança de prefeito, partido, dúvida ou motivo de saída'}")
         if not mudou and idade < PRAZO and not a.forcar:
             return print(f"Nada a publicar até o retrato completar {PRAZO} dias.")
         roda(os.path.join(RAIZ, "ferramentas", "fotos.py"), "--edicao", os.path.join(tmp, dia))

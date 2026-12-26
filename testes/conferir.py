@@ -57,9 +57,18 @@ confere(nomes == cols and [[txt(v) for v in r] for r in parq.fetchall()] == [[x[
 folha = load_workbook(cam("dados", "atual", "prefeitos.xlsx"), read_only=True)["Prefeitos"].iter_rows(values_only=True)
 confere(list(next(folha)) == cols and [[txt(v) for v in r] for r in folha] == [[x[c] for c in cols] for x in atual], "Excel igual ao CSV, célula por célula")
 
+sai = ler(cam("dados", "atual", "saidas.csv"))
 tro, par = ler(cam("dados", "atual", "trocas.csv")), ler(cam("dados", "atual", "partidos.csv"))
 fora = {x["ibge"]: x for x in certos if x["situacao"] != "eleito em 2024"}
-confere(len(tro) == len(fora) and all(all(fora[x["ibge"]][c] == v for c, v in x.items()) for x in tro), f"{len(tro)} trocas, iguais às da planilha inteira")
+confere(len(tro) == len(fora) and all(all(fora[x["ibge"]][c] == v for c, v in x.items() if c in cols) for x in tro), f"{len(tro)} trocas, iguais às da planilha inteira")
+primeira = {}
+for x in sai:
+    primeira.setdefault(x["ibge"], x)
+data = re.compile(r"\d{4}-\d\d(-\d\d)?")
+confere(set(primeira) <= set(fora) and len(primeira) >= 0.9 * len(fora) and all(x["saiu"] and x["partido"] and x["motivo"] and x["fonte"] and x["endereco"].startswith("https://") and not (x["saiu_em"] and x["saiu_ate"])
+        and all(data.fullmatch(x[c]) for c in ("saiu_em", "saiu_ate", "fonte_data") if x[c]) and not any(PESSOAL.search(v) for v in x.values()) for x in sai), f"{len(sai)} saídas em {len(primeira)} das {len(fora)} cidades com troca, todas com motivo, fonte e endereço")
+confere(all([x["saiu"], x["motivo_da_saida"], x["saiu_em"], x["saiu_ate"]] == ([primeira[x["ibge"]][c] for c in ("saiu", "motivo", "saiu_em", "saiu_ate")] if x["ibge"] in primeira else [""] * 4) for x in tro), "trocas com o mesmo motivo e a mesma data das saídas")
+confere(sum(ed["saidas_por_motivo"].values()) == len(primeira) and all(sum(x["motivo"] == m for x in primeira.values()) == n for m, n in ed["saidas_por_motivo"].items()), "soma por motivo igual às cidades com saída")
 confere(sum(int(x["prefeitos"]) for x in par) == len(certos) and all(int(x["prefeitos"]) >= int(x["com_prova_atual"]) for x in par) and len({(x["uf"], x["partido"]) for x in par}) == len(par), "soma dos prefeitos por partido igual aos confirmados")
 ufs = {}
 for f in sorted(os.listdir(cam("dados", "atual", "uf"))):
@@ -74,6 +83,8 @@ with open(cam("pagina", "dados.json"), encoding="utf-8") as f:
 i = {c: n for n, c in enumerate(pag["campos"])}
 confere({l[i["ibge"]] for l in pag["linhas"] if l[i["foto"]]} == arquivos, "página mostra foto só onde há arquivo")
 confere([[l[i["ibge"]], l[i["prefeito"]], l[i["partido"]], pag["textos"][l[i["situacao"]]], pag["textos"][l[i["prova"]]], l[i["sq"]]] for l in pag["linhas"]] == [[x["ibge"], x["prefeito"], x["partido"], x["situacao"], x["partido_prova"], x["sq_candidato"]] for x in atual], "página com os mesmos nomes, partidos, situações, provas e candidaturas do CSV")
+s = {c: n for n, c in enumerate(pag["campos_saida"])}
+confere(sorted([i_, l[s["nome"]], pag["textos"][l[s["motivo"]]], l[s["em"]], l[s["ate"]], pag["textos"][l[s["url"]]]] for i_, ls in pag["saidas"].items() for l in ls) == sorted([x["ibge"], x["saiu"], x["motivo"], x["saiu_em"], x["saiu_ate"], x["endereco"]] for x in sai) and dict(pag["motivos"]) == ed["saidas_por_motivo"], "página com as mesmas saídas do CSV")
 for nome in sorted(os.listdir(cam("dados", "edicoes"))) + [None]:
     pasta = cam("dados", "edicoes", nome) if nome else cam("dados", "atual")
     with open(os.path.join(pasta, "edicao.json"), encoding="utf-8") as f:

@@ -44,6 +44,7 @@
     <label>Partido<select id="f-part"><option value="">Todos</option></select></label>
     <label>Prova do partido<select id="f-prova"><option value="">Todas</option></select></label>
     <label>Grau de prova<select id="f-grau"><option value="">Todos</option><option>A</option><option>B</option><option>C</option></select></label>
+    <label>Por que o eleito saiu<select id="f-saida"><option value="">Todos</option></select></label>
     <button type="reset" id="limpar">Limpar</button>
   </form>
   <div class="acima"><p id="conta" role="status"></p><button type="button" id="csv">Baixar esta lista em CSV</button></div>
@@ -52,6 +53,20 @@
     <tbody></tbody>
   </table></div>
   <div class="paginas"><button type="button" id="antes">Anteriores</button><span id="pagina"></span><button type="button" id="depois">Próximas</button></div>
+</section>
+
+<section class="larg duas" id="saidas">
+  <div>
+    <h2>Por que o prefeito eleito saiu</h2>
+    <p class="nota">Nas {{FORA}} cidades em que quem governa não é quem venceu em outubro de 2024. Afastamento já desfeito não entra. Clique no motivo para ver a lista.</p>
+    <div class="barras larga" id="motivos"></div>
+  </div>
+  <div>
+    <h2>As últimas saídas</h2>
+    <p class="nota">A data é a da saída, com a matéria ou o ato que a prova. Quem renunciou para concorrer em 2026 saiu até 04/04/2026: o TSE publica a candidatura, e não o dia da renúncia.</p>
+    <ul class="ultimas" id="ultimas"></ul>
+    <p class="nota"><a href="{{PAGINA}}/dados/atual/saidas.csv">Baixar as {{SAIDAS}} saídas em CSV</a></p>
+  </div>
 </section>
 
 <section class="larg duas">
@@ -78,7 +93,7 @@
     <li><a href="dados/atual/prefeitos.csv" download="prefeitos.csv"><b>CSV</b><span>Para R, Python e qualquer programa</span><i>{{TAM_CSV}}</i></a></li>
     <li><a href="dados/atual/prefeitos.parquet" download="prefeitos.parquet"><b>Parquet</b><span>Para bases grandes e consultas rápidas</span><i>{{TAM_PARQUET}}</i></a></li>
   </ul>
-  <p class="nota">Recortes prontos: <a href="{{PAGINA}}/dados/atual/trocas.csv">as {{FORA}} trocas de prefeito</a>, <a href="{{PAGINA}}/dados/atual/partidos.csv">prefeitos por estado e partido</a> e um arquivo JSON por estado, como <a href="{{PAGINA}}/dados/atual/uf/SP.json">São Paulo</a>.</p>
+  <p class="nota">Recortes prontos: <a href="{{PAGINA}}/dados/atual/trocas.csv">as {{FORA}} trocas de prefeito</a>, <a href="{{PAGINA}}/dados/atual/saidas.csv">quem saiu, quando e por quê</a>, <a href="{{PAGINA}}/dados/atual/partidos.csv">prefeitos por estado e partido</a> e um arquivo JSON por estado, como <a href="{{PAGINA}}/dados/atual/uf/SP.json">São Paulo</a>.</p>
   <div class="codigos">
     <figure><figcaption>R <button type="button" class="copiar">Copiar</button></figcaption><pre>library(readr)
 prefeitos &lt;- read_csv(

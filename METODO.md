@@ -1,6 +1,6 @@
 # Método
 
-Versão 5 do protocolo, de 25/12/2026.
+Versão 6 do protocolo, de 26/12/2026.
 
 O TSE publica quem foi eleito. Os cadastros públicos que trazem o nome do prefeito, como o do IBGE e o da assistência social (CadSUAS), demoram a registrar as trocas ou não dizem a data da informação. Esta base responde a outra pergunta: **quem está no cargo na data do retrato, e que prova sustenta isso**.
 
@@ -76,6 +76,32 @@ O grau aparece em toda linha. Quem usa a base escolhe o corte: para um ofício, 
 4. Notícia de posse ou de saída mais nova que a última prova com data deixa o município a confirmar, até a leitura.
 5. Toda dúvida entra na fila da leitura mensal, das maiores cidades para as menores. Entra também a cidade em que a Justiça suspendeu uma cassação ou um afastamento, porque o título da notícia não diz se o prefeito já tinha saído.
 6. Toda troca fica no registro, com o nome anterior, o novo, a data, o grau e a fonte. O registro não é apagado.
+7. Leitura que só esclarece como a pessoa chegou ao cargo, em fonte antiga, não conta como prova de que ela continua nele. O grau vem das outras fontes.
+
+### Quando e por que o eleito saiu
+
+Desde 26/12/2026, para cada cidade em que quem venceu em 2024 não está no cargo, a base diz quem saiu, o motivo, a data, a fonte e o endereço. Os cadastros que a base lê não trazem o motivo. O CadSUAS às vezes traz o fim do mandato, sem dizer por quê.
+
+| Motivo | O que é | Pode voltar? |
+|---|---|---|
+| Renúncia para concorrer em 2026 | Prefeito que disputou outro cargo teve de sair até 04/04/2026 (Constituição, art. 14, § 6º) | Não |
+| Renúncia por outro motivo | Saúde, cargo no governo do estado, razão pessoal | Não |
+| Morte | | Não |
+| Candidatura barrada pela Justiça Eleitoral | O registro foi negado antes ou depois da eleição. Em geral a pessoa nem tomou posse | Não |
+| Cassação pela Justiça Eleitoral | Tomou posse e perdeu o mandato por decisão eleitoral cumprida | Só com nova decisão |
+| Cassação pela Câmara Municipal | Processo político na Câmara | Só com nova decisão |
+| Perda do mandato por condenação na Justiça | Condenação definitiva, criminal ou por improbidade | Não |
+| Afastamento pela Justiça | Medida provisória, com ou sem prazo | Sim |
+| Licença | Saúde ou outro motivo, com o vice no exercício do cargo | Sim |
+
+1. A renúncia para concorrer sai do registro de candidaturas do TSE, que não traz o dia. A base diz **até** quando: 04/04/2026, ou a posse de quem assumiu, se veio antes. A regra só vale se a posse foi entre março e maio de 2026, ou se não há data dela. Em Embu-Guaçu (SP) o eleito concorreu em 2026, mas tinha perdido o mandato um ano antes: caso assim é lido.
+2. Todo outro motivo vem de notícia ou ato lido, com o endereço da própria matéria. Página de assunto ou de busca não serve: foi de uma delas que saiu uma data errada de Pirajuí (SP), corrigida em 26/12/2026.
+3. A data é a da saída, e não a da decisão nem a da posse do sucessor. Quando a fonte só diz o mês, fica o mês.
+4. Afastamento já desfeito não entra, porque o eleito está no cargo.
+5. Se quem venceu a suplementar também saiu, há uma segunda linha, como em Cabedelo (PB).
+6. Sem fonte, o motivo é "não encontrado". Troca nova entra na base antes de alguém ler o motivo e vai para a leitura do mês; se faltar em mais de 10% das trocas, a edição não sai. Tudo está em `saidas.csv`.
+
+Em 26/12/2026, das 172 cidades: 66 renúncias para concorrer, 30 cassações pela Justiça Eleitoral, 22 candidaturas barradas, 20 mortes, 11 cassações pela Câmara, 9 afastamentos pela Justiça, 5 renúncias por outro motivo, 5 licenças, 2 condenações e 2 sem motivo encontrado (Envira/AM e Fernandes Tourinho/MG). A leitura mostrou também que duas cidades antes contadas como troca, Americano do Brasil (GO) e Anajatuba (MA), têm no cargo quem venceu em 2024: o arquivo do TSE é que não traz o resultado delas. Onde o CadSUAS traz o fim do mandato, a data bateu em 21 de 28 casos; nos outros 7, o cadastro foi atualizado com atraso ou a imprensa mostrou outra data.
 
 ## 6. Partido
 
@@ -196,8 +222,8 @@ Um programa confere tudo isso antes de cada edição e não a grava se algo falh
 ## 9. Edições e histórico
 
 - **Edição mensal**, depois da leitura do dia 5, com o nome `AAAA-MM`. É a versão para citar: depois de publicada, não muda.
-- **Retrato do dia**, entre uma edição e outra. A coleta roda todo dia. Quando muda um prefeito, um partido ou uma dúvida, ou quando se passa uma semana, `dados/atual` e a página são refeitos, com as mesmas conferências da edição. Se uma delas falha, vale o retrato anterior. O retrato não tem a leitura à mão do mês. O campo `retrato_de`, em `dados/atual/edicao.json`, diz a data.
-- Cada edição tem a planilha, a lista do que mudou desde a anterior e um arquivo com as contagens, o acerto medido e o resumo SHA-256 de cada arquivo, que permite saber se alguém alterou a cópia.
+- **Retrato do dia**, entre uma edição e outra. A coleta roda todo dia. Quando muda um prefeito, um partido, uma dúvida ou o motivo de uma saída, ou quando se passa uma semana, `dados/atual` e a página são refeitos, com as mesmas conferências da edição. Se uma delas falha, vale o retrato anterior. O retrato não tem a leitura à mão do mês. O campo `retrato_de`, em `dados/atual/edicao.json`, diz a data.
+- Cada edição tem a planilha, a lista do que mudou desde a anterior, a de quem saiu e por quê (desde 26/12/2026) e um arquivo com as contagens, o acerto medido e o resumo SHA-256 de cada arquivo, que permite saber se alguém alterou a cópia.
 - As edições antigas ficam disponíveis em `dados/edicoes`.
 - O código da coleta e das regras é aberto: coletores em [`coleta`](https://github.com/andreubrito/painel-governo/tree/main/coleta), regras em [`tratamento/prefeitos.py`](https://github.com/andreubrito/painel-governo/blob/main/tratamento/prefeitos.py) e conferências em [`testes/conferir_prefeitos.py`](https://github.com/andreubrito/painel-governo/blob/main/testes/conferir_prefeitos.py), no repositório do painel-governo.
 - Mudança de regra neste protocolo ganha versão nova, com data e motivo, na seção 12.
@@ -233,3 +259,4 @@ Crédito mínimo de quem usar a base: nome da base, edição, data do retrato e 
 | 3 | 24/12/2026 | Partido por registro do TSE posterior à eleição (postos já encerrados e contribuições de filiado), com aviso quando as fontes discordam; partido medido na amostra; varredura de trocas recentes; alarme de notícias corrigido |
 | 4 | 24/12/2026 | Alarme de filiação também pelo nome do prefeito, releitura das manchetes desde a eleição de 2024, lista do que não prova partido, aviso de mudança em grupo, posto renovado que não prova troca e comparação com listas publicadas |
 | 5 | 25/12/2026 | Lista de filiados do TSE, com data, como prova do partido; quando e como o TSE divulga a lista; tabelas prontas de trocas e de partidos e um arquivo por estado |
+| 6 | 26/12/2026 | Quando e por que o eleito saiu, com fonte por cidade; leitura que só esclarece a situação não prova que a pessoa continua no cargo |

@@ -23,6 +23,7 @@ Recortes prontos, com os mesmos dados:
 | O que traz | Arquivo |
 |---|---|
 | As {{FORA}} cidades em que não governa quem venceu em outubro de 2024: quem saiu, quem entrou, desde quando e com que prova | [trocas.csv](dados/atual/trocas.csv) |
+| Quem saiu dessas cidades, quando, por quê e onde está escrito | [saidas.csv](dados/atual/saidas.csv) |
 | Prefeitos por estado e partido, com quantos têm prova atual da sigla | [partidos.csv](dados/atual/partidos.csv) |
 | Um arquivo JSON por estado, para sites e aplicativos | [`uf/SP.json`](dados/atual/uf/SP.json), `uf/BA.json` e assim por diante |
 
@@ -57,6 +58,20 @@ O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE e o n
 ## Fotos
 
 A pasta [`fotos`](fotos) tem {{FOTOS}} fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
+
+## Por que o prefeito eleito saiu
+
+Nas {{FORA}} cidades em que não governa quem venceu em outubro de 2024. Cada cidade conta uma vez:
+
+| Motivo | Cidades |
+|---|---|
+{{MOTIVOS}}
+
+A renúncia para concorrer vem do registro de candidaturas do TSE, que não traz o dia: `saiu_ate` dá o limite. Os outros motivos foram lidos em notícia ou ato, com o endereço. Afastamento já desfeito não entra. Está tudo em [`saidas.csv`](dados/atual/saidas.csv), com estas colunas:
+
+| Coluna | O que traz |
+|---|---|
+{{COLUNAS_SAIDAS}}
 
 ## Antes de usar
 

@@ -5,12 +5,12 @@ Uso, a partir da raiz do repositório:
 
   Antes, rode ferramentas/fotos.py com a mesma edição, para as fotos acompanharem as trocas.
 
-  --edicao   pasta com prefeitos-em-exercicio-EDICAO.csv, mudancas-EDICAO.csv e edicao.json
+  --edicao   pasta com prefeitos-em-exercicio-EDICAO.csv, mudancas-EDICAO.csv, saidas-EDICAO.csv e edicao.json
   --previa   grava também a página num arquivo só (index-unico.html), que abre sem internet
 
 Grava:
   dados/atual/       a última edição em CSV, Excel e Parquet, sempre com o mesmo endereço; trocas.csv (só as cidades em que não governa quem
-                     venceu em 2024), partidos.csv (prefeitos por estado e partido) e uf/SIGLA.json (um arquivo por estado, para sites e aplicativos)
+                     venceu em 2024), saidas.csv (quem saiu, quando e por quê), partidos.csv (prefeitos por estado e partido) e uf/SIGLA.json (um arquivo por estado, para sites e aplicativos)
   dados/edicoes/     cada edição em CSV, que não muda depois de entregue
   dados/dicionario.csv, datapackage.json, CITATION.cff, .zenodo.json, README.md, index.html e pagina/dados.json
 
@@ -58,6 +58,24 @@ COLUNAS = [
     ("candidatura_data", "date", "Data dessa eleição."),
 ]
 COLUNAS_TROCAS = ["ibge", "municipio", "uf", "populacao", "eleito", "partido_do_eleito", "eleito_em", "prefeito", "partido", "partido_prova", "situacao", "desde", "grau_de_prova", "conferido_em", "fontes", "enderecos"]
+COLUNAS_SAIDAS = [
+    ("ibge", "string", "Código do município no IBGE, com sete dígitos. Leia como texto."),
+    ("municipio", "string", "Nome do município, segundo o IBGE."),
+    ("uf", "string", "Sigla do estado."),
+    ("saiu", "string", "Quem deixou o cargo. A primeira linha de cada cidade é a de quem venceu em outubro de 2024. Se quem entrou no lugar também saiu, há outra linha."),
+    ("partido", "string", "Partido na eleição em que a pessoa venceu, segundo o TSE."),
+    ("motivo", "string", "Por que saiu: renúncia para concorrer em 2026, renúncia por outro motivo, morte, cassação pela Justiça Eleitoral, candidatura barrada pela Justiça Eleitoral, cassação pela Câmara Municipal, perda do mandato por condenação na Justiça, afastamento pela Justiça, licença ou motivo não encontrado."),
+    ("pode_voltar", "string", "\"sim\" para licença e afastamento pela Justiça, que podem acabar."),
+    ("saiu_em", "string", "Dia (AAAA-MM-DD) ou mês (AAAA-MM) da saída, segundo a fonte."),
+    ("saiu_ate", "date", "Último dia possível da saída, quando não há data publicada: o prazo da renúncia de quem concorreu em 2026 (04/04/2026) ou a posse de quem assumiu, se veio antes."),
+    ("tomou_posse", "string", "\"não\" para quem venceu e não chegou a assumir."),
+    ("detalhe", "string", "O que mais a fonte diz, como a causa da cassação ou o prazo do afastamento."),
+    ("fonte", "string", "Quem publicou."),
+    ("endereco", "string", "Endereço da matéria, do ato ou dos dados abertos do TSE."),
+    ("fonte_data", "date", "Data da publicação. Vazia quando a prova é o registro de candidatura no TSE."),
+]
+DA_SAIDA = [("saiu", "string", "Quem venceu em outubro de 2024 e deixou o cargo."), ("motivo_da_saida", "string", "Por que saiu. A fonte está em saidas.csv."),
+            ("saiu_em", "string", "Dia ou mês da saída."), ("saiu_ate", "date", "Último dia possível da saída, quando não há data publicada.")]
 COLUNAS_PARTIDOS = [
     ("uf", "string", "Sigla do estado."),
     ("partido", "string", "Sigla do partido de quem está no cargo. Vazia quando a sigla não foi encontrada."),
@@ -121,9 +139,24 @@ def em_csv(linhas, colunas):
     return f.getvalue()
 
 
-def trocas(linhas):
-    """Cidades em que não governa quem venceu em outubro de 2024."""
-    return [x for x in linhas if x["situacao"] not in ("eleito em 2024", "a confirmar")]
+def trocas(linhas, saidas):
+    """Cidades em que não governa quem venceu em outubro de 2024, com o motivo da saída."""
+    de = {}
+    for s in saidas:
+        de.setdefault(s["ibge"], {"saiu": s["saiu"], "motivo_da_saida": s["motivo"], "saiu_em": s["saiu_em"], "saiu_ate": s["saiu_ate"]})
+    vazia = dict.fromkeys((c for c, _, _ in DA_SAIDA), "")
+    return [x | de.get(x["ibge"], vazia) for x in linhas if x["situacao"] not in ("eleito em 2024", "a confirmar")]
+
+
+def por_motivo(saidas):
+    """[(motivo, cidades)]: cada cidade conta uma vez, pelo que tirou do cargo quem venceu em outubro de 2024."""
+    primeiro = {}
+    for s in saidas:
+        primeiro.setdefault(s["ibge"], s["motivo"])
+    soma = {}
+    for m in primeiro.values():
+        soma[m] = soma.get(m, 0) + 1
+    return sorted(soma.items(), key=lambda kv: (kv[0] == "motivo não encontrado", -kv[1], kv[0]))
 
 
 def por_partido(linhas):
@@ -160,7 +193,7 @@ def fontes_da_linha(x):
     return r
 
 
-def excel(linhas, projeto, edicao, caminho):
+def excel(linhas, saidas, projeto, edicao, caminho):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -171,13 +204,14 @@ def excel(linhas, projeto, edicao, caminho):
     for x in linhas:
         a.append([int(x[c]) if c in INTEIROS and x[c] else x[c] or None for c in NOMES])
     larguras = dict(ibge=10, municipio=26, uf=5, populacao=11, prefeito=36, nome_de_urna=26, situacao=26, desde=12, grau_de_prova=9, conferido_em=12, fontes=40, enderecos=30, motivo_da_duvida=36, partido=16, partido_prova=18, partido_fonte=30,
-                    partido_data=12, partido_endereco=30, partido_duvida=36, eleito=36, partido_do_eleito=16, eleito_em=12, vice_da_chapa=36, partido_do_vice=16, sq_candidato=15, candidatura_ano=10, candidatura_cargo=18, candidatura_data=12)
+                    partido_data=12, partido_endereco=30, partido_duvida=36, eleito=36, partido_do_eleito=16, eleito_em=12, vice_da_chapa=36, partido_do_vice=16, sq_candidato=15, candidatura_ano=10, candidatura_cargo=18, candidatura_data=12,
+                    saiu=36, motivo=40, motivo_da_saida=40, detalhe=50, fonte=30, endereco=40)
     for i, c in enumerate(NOMES, 1):
         z = a.cell(1, i)
         z.font, z.fill, z.alignment = Font(name="Arial", size=10, bold=True, color="FFFFFF"), PatternFill("solid", fgColor="0A6B7E"), Alignment(vertical="center")
         a.column_dimensions[get_column_letter(i)].width = larguras[c]
     a.freeze_panes, a.auto_filter.ref = "C2", a.dimensions
-    for titulo, colunas, dados in (("Trocas", COLUNAS_TROCAS, trocas(linhas)), ("Partidos", [c for c, _, _ in COLUNAS_PARTIDOS], por_partido(linhas))):
+    for titulo, colunas, dados in (("Trocas", COLUNAS_TROCAS + [c for c, _, _ in DA_SAIDA], trocas(linhas, saidas)), ("Saídas", [c for c, _, _ in COLUNAS_SAIDAS], saidas), ("Partidos", [c for c, _, _ in COLUNAS_PARTIDOS], por_partido(linhas))):
         b = w.create_sheet(titulo)
         b.append(colunas)
         for x in dados:
@@ -191,7 +225,7 @@ def excel(linhas, projeto, edicao, caminho):
     d.column_dimensions["A"].width, d.column_dimensions["B"].width = 22, 110
     texto = [(projeto["nome"], ""), (f"Edição {edicao['edicao']}", f"Retrato de {br(edicao['retrato_de'])}"), ("", ""),
              ("Nome", "Linha \"a confirmar\" não traz nome. Não a complete com o eleito."), ("Partido", "Leia sempre com a coluna partido_prova. Quando ela diz \"eleição\", a sigla é a de 2024 e pode ter mudado."),
-             ("", ""), ("Coluna", "O que traz")] + [(c, t) for c, _, t in COLUNAS]
+             ("", ""), ("Coluna", "O que traz")] + [(c, t) for c, _, t in COLUNAS] + [("", ""), ("Folha Saídas", "Quem saiu, quando e por quê, nas cidades em que não governa quem venceu em outubro de 2024")] + [(c, t) for c, _, t in COLUNAS_SAIDAS]
     for a1, b1 in texto:
         d.append([a1 or None, b1 or None])
     for r in d.iter_rows():
@@ -232,7 +266,7 @@ def fotos_embutidas(ids):
         return dict(ex.map(uma, sorted(ids)))
 
 
-def da_pagina(linhas, edicao, projeto, mudancas, tamanhos, com_foto):
+def da_pagina(linhas, saidas, edicao, projeto, mudancas, tamanhos, com_foto):
     """O mínimo para a página, com fontes e endereços repetidos guardados uma vez só."""
     tab, pos = [], {}
 
@@ -248,10 +282,14 @@ def da_pagina(linhas, edicao, projeto, mudancas, tamanhos, com_foto):
                       x["partido"], t(x["partido_prova"]), t(x["partido_fonte"]), x["partido_data"], t(x["partido_endereco"]), x["eleito"], x["partido_do_eleito"], x["eleito_em"],
                       x["sq_candidato"], int(x["candidatura_ano"] or 0), t(x["candidatura_cargo"]), t(x["candidatura_data"]), int(x["ibge"] in com_foto), x["partido_duvida"]])
     c = edicao["cobertura"]
+    fora = {}
+    for s in saidas:
+        fora.setdefault(s["ibge"], []).append([s["saiu"], s["partido"], t(s["motivo"]), int(s["pode_voltar"] == "sim"), s["saiu_em"], s["saiu_ate"], int(s["tomou_posse"] == "sim"), s["detalhe"], t(s["fonte"]), t(s["endereco"]), s["fonte_data"]])
     return {"edicao": edicao["edicao"], "retrato_de": edicao["retrato_de"], "aberto": projeto["aberto"], "cobertura": {k: c[k] for k in ("municipios", "confirmados", "a_confirmar", "graus", "partidos_por", "diarios_graus", "fora_do_eleito")},
             "mudancas": len(mudancas), "tamanhos": tamanhos, "ufs": UFS, "textos": tab,
             "campos": ["ibge", "municipio", "uf", "populacao", "prefeito", "urna", "situacao", "desde", "grau", "conferido", "fontes", "motivo", "partido", "prova", "partido_fonte", "partido_data", "partido_url", "eleito", "eleito_partido", "eleito_em",
                        "sq", "cand_ano", "cand_cargo", "cand_data", "foto", "duvida"],
+            "campos_saida": ["nome", "partido", "motivo", "volta", "em", "ate", "posse", "detalhe", "fonte", "url", "data"], "saidas": fora, "motivos": por_motivo(saidas),
             "linhas": saida}
 
 
@@ -277,6 +315,9 @@ def main():
     nome, c = ed["edicao"], ed["cobertura"]
     linhas = ler_csv(os.path.join(a.edicao, f"prefeitos-em-exercicio-{nome}.csv"))
     mudancas = ler_csv(os.path.join(a.edicao, f"mudancas-{nome}.csv"))
+    saidas = ler_csv(os.path.join(a.edicao, f"saidas-{nome}.csv"))
+    if saidas and [n for n, _, _ in COLUNAS_SAIDAS] != list(saidas[0]):
+        sys.exit("saidas.csv com colunas diferentes das descritas em COLUNAS_SAIDAS")
     if set(NOMES) != set(linhas[0]):
         sys.exit(f"Colunas diferentes do dicionário: {set(NOMES) ^ set(linhas[0])}")
     if pj["aberto"] and not (pj["responsavel"] and pj["contato"]):
@@ -292,16 +333,17 @@ def main():
     for d, sufixo in ((atual, ""),) if a.dia else ((pasta, f"-{nome}"), (atual, "")):
         gravar(os.path.join(d, f"prefeitos{sufixo}.csv"), texto)
         gravar(os.path.join(d, f"mudancas{sufixo}.csv"), em_csv(mudancas, col_m))
-    excel(linhas, pj, ed, os.path.join(atual, "prefeitos.xlsx"))
+        gravar(os.path.join(d, f"saidas{sufixo}.csv"), em_csv(saidas, [n for n, _, _ in COLUNAS_SAIDAS]))
+    excel(linhas, saidas, pj, ed, os.path.join(atual, "prefeitos.xlsx"))
     parquet(os.path.join(atual, "prefeitos.csv"), os.path.join(atual, "prefeitos.parquet"))
-    gravar(os.path.join(atual, "trocas.csv"), em_csv(trocas(linhas), COLUNAS_TROCAS))
+    gravar(os.path.join(atual, "trocas.csv"), em_csv(trocas(linhas, saidas), COLUNAS_TROCAS + [n for n, _, _ in DA_SAIDA]))
     gravar(os.path.join(atual, "partidos.csv"), em_csv(por_partido(linhas), [c for c, _, _ in COLUNAS_PARTIDOS]))
     for uf, texto_uf in em_json(linhas, ed).items():
         gravar(os.path.join(atual, "uf", f"{uf}.json"), texto_uf)
     resumo = {"edicao": nome, "retrato_de": ed["retrato_de"], "anterior": ed["anterior"], "municipios": c["municipios"], "confirmados": c["confirmados"], "a_confirmar": c["a_confirmar"], "graus": c["graus"],
               "partido_por_prova": {"notícia ou ato": c["partidos_por"].get("lido", 0), "registro do TSE": c["partidos_por"].get("tse", 0), "eleição": c["partidos_por"].get("eleicao", 0), "sem sigla": c["partidos_por"].get("nenhum", 0)},
               "partido_com_aviso": c.get("partido_em_duvida", 0), "partido_com_aviso_de_mudanca_em_grupo": c.get("partido_em_grupo", 0),
-              "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "amostra_de_partido": siglas_da_amostra(c), "mudancas": len(mudancas)}
+              "iguais_ao_diario_oficial": c["diarios_graus"], "amostra_lida_a_mao": c["auditoria_ultima"], "amostra_de_partido": siglas_da_amostra(c), "mudancas": len(mudancas), "saidas_por_motivo": dict(por_motivo(saidas))}
     for d in (atual,) if a.dia else (pasta, atual):
         soma = {n: hashlib.sha256(open(os.path.join(d, n), "rb").read()).hexdigest() for n in sorted(os.listdir(d)) if n != "edicao.json" and os.path.isfile(os.path.join(d, n))}
         gravar(os.path.join(d, "edicao.json"), json.dumps(resumo | {"sha256": soma}, ensure_ascii=False, indent=1) + "\n")
@@ -323,7 +365,7 @@ def main():
                        "schema": {"fields": [{"name": n, "type": t, "description": d} for n, t, d in COLUNAS], "primaryKey": "ibge", "missingValues": [""]}}] + [
             {"name": n, "path": f"dados/atual/{n}.csv", "format": "csv", "mediatype": "text/csv", "encoding": "utf-8", "bytes": os.path.getsize(os.path.join(atual, f"{n}.csv")),
              "schema": {"fields": [{"name": c, "type": t, "description": d} for c, t, d in campos], "primaryKey": chave, "missingValues": [""]}}
-            for n, campos, chave in (("trocas", [x for c in COLUNAS_TROCAS for x in COLUNAS if x[0] == c], "ibge"), ("partidos", COLUNAS_PARTIDOS, ["uf", "partido"]))]}, ensure_ascii=False, indent=1) + "\n")
+            for n, campos, chave in (("trocas", [x for c in COLUNAS_TROCAS for x in COLUNAS if x[0] == c] + DA_SAIDA, "ibge"), ("saidas", COLUNAS_SAIDAS, ["ibge", "saiu"]), ("partidos", COLUNAS_PARTIDOS, ["uf", "partido"]))]}, ensure_ascii=False, indent=1) + "\n")
     if not a.dia:      # a ficha de citação e a do Zenodo são da edição mensal, a que não muda
         gravar(cam(".zenodo.json"), json.dumps(sem({
             "title": f"{pj['nome']}: edição {nome}", "description": f"<p>{descricao}</p><p>{pj['nome_em_ingles']}: who currently holds the mayor's office in each Brazilian municipality, with party, evidence grade, source, link and date. Built from public data only, updated whenever something changes, with a monthly edition to cite.</p>",
@@ -359,6 +401,7 @@ def main():
         "DIARIO_B": "{} de {}".format(*map(mil, c["diarios_graus"].get("B", [0, 0]))), "DIARIO_C": "{} de {}".format(*map(mil, c["diarios_graus"].get("C", [0, 0]))), "IGUAIS": mil(iguais), "COMPARADOS": mil(total),
         "PCT_IGUAIS": pct(iguais, total), "P_LIDO": mil(p["notícia ou ato"]), "P_TSE": mil(p["registro do TSE"]), "P_ELEICAO": mil(p["eleição"]), "P_NENHUM": mil(p["sem sigla"]), "PCT_ELEICAO": pct(p["eleição"], c["municipios"]),
         "PAGINA": pj["pagina"], "REPOSITORIO": f"https://github.com/{pj['repositorio']}", "CITACAO": cita, "AMOSTRA": amostra, "DUVIDAS": mil(c.get("partido_em_duvida", 0)), "DEPOIS": mil(c.get("partido_depois_da_eleicao", 0)), "TAM_CSV": tamanhos["csv"], "TAM_XLSX": tamanhos["xlsx"], "TAM_PARQUET": tamanhos["parquet"], "DESCRICAO": descricao,
+        "MOTIVOS": "\n".join(f"| {m[0].upper() + m[1:]} | {n} |" for m, n in por_motivo(saidas)), "SAIDAS": mil(len(saidas)), "COLUNAS_SAIDAS": "\n".join(f"| `{n}` | {d} |" for n, _, d in COLUNAS_SAIDAS),
         "N_COLUNAS": str(len(COLUNAS)), "FOTOS": mil(len(com_foto)), "AVISO": "" if pj["aberto"] else "Versão de teste, ainda não aberta ao público.", "COLUNAS": "\n".join(f"| `{n}` | {d} |" for n, _, d in COLUNAS), "JSONLD": json.dumps(ld, ensure_ascii=False).replace("<", "\\u003c"),
         "ROBOS": "" if pj["aberto"] and pj.get("divulgado") else '<meta name="robots" content="noindex">'}
     for modelo in ("README.md", "index.html"):
@@ -367,7 +410,7 @@ def main():
             s = f.read()
         s = re.sub(r"\{\{([A-Z_]+)\}\}", lambda m: valores[m[1]], s)
         gravar(cam(modelo), re.sub(r"\n{3,}", "\n\n", s))
-    dados = json.dumps(da_pagina(linhas, ed, pj, mudancas, tamanhos, com_foto), ensure_ascii=False, separators=(",", ":"))
+    dados = json.dumps(da_pagina(linhas, saidas, ed, pj, mudancas, tamanhos, com_foto), ensure_ascii=False, separators=(",", ":"))
     gravar(cam("pagina", "dados.json"), dados)
 
     # 4. a mesma página num arquivo só

@@ -2,8 +2,8 @@
  "name": "prefeitos-em-exercicio",
  "title": "Prefeitos em exercício no Brasil",
  "description": "Quem está no cargo de prefeito em cada um dos 5.569 municípios brasileiros que elegem prefeito, com partido, situação, grau de prova, fonte, endereço e data. Atualizada sempre que algo muda, com edição mensal para citar. Feita só com dados públicos.",
- "version": "2026-12-25",
- "created": "2026-12-25",
+ "version": "2026-12-26",
+ "created": "2026-12-26",
  "homepage": "https://andreubrito.github.io/prefeitos-em-exercicio",
  "keywords": [
   "prefeitos",
@@ -65,7 +65,7 @@
    "format": "csv",
    "mediatype": "text/csv",
    "encoding": "utf-8",
-   "bytes": 2527862,
+   "bytes": 2528252,
    "schema": {
     "fields": [
      {
@@ -221,7 +221,7 @@
    "format": "csv",
    "mediatype": "text/csv",
    "encoding": "utf-8",
-   "bytes": 69573,
+   "bytes": 81040,
    "schema": {
     "fields": [
      {
@@ -303,9 +303,118 @@
       "name": "enderecos",
       "type": "string",
       "description": "Endereço de cada fonte, na mesma ordem."
+     },
+     {
+      "name": "saiu",
+      "type": "string",
+      "description": "Quem venceu em outubro de 2024 e deixou o cargo."
+     },
+     {
+      "name": "motivo_da_saida",
+      "type": "string",
+      "description": "Por que saiu. A fonte está em saidas.csv."
+     },
+     {
+      "name": "saiu_em",
+      "type": "string",
+      "description": "Dia ou mês da saída."
+     },
+     {
+      "name": "saiu_ate",
+      "type": "date",
+      "description": "Último dia possível da saída, quando não há data publicada."
      }
     ],
     "primaryKey": "ibge",
+    "missingValues": [
+     ""
+    ]
+   }
+  },
+  {
+   "name": "saidas",
+   "path": "dados/atual/saidas.csv",
+   "format": "csv",
+   "mediatype": "text/csv",
+   "encoding": "utf-8",
+   "bytes": 43190,
+   "schema": {
+    "fields": [
+     {
+      "name": "ibge",
+      "type": "string",
+      "description": "Código do município no IBGE, com sete dígitos. Leia como texto."
+     },
+     {
+      "name": "municipio",
+      "type": "string",
+      "description": "Nome do município, segundo o IBGE."
+     },
+     {
+      "name": "uf",
+      "type": "string",
+      "description": "Sigla do estado."
+     },
+     {
+      "name": "saiu",
+      "type": "string",
+      "description": "Quem deixou o cargo. A primeira linha de cada cidade é a de quem venceu em outubro de 2024. Se quem entrou no lugar também saiu, há outra linha."
+     },
+     {
+      "name": "partido",
+      "type": "string",
+      "description": "Partido na eleição em que a pessoa venceu, segundo o TSE."
+     },
+     {
+      "name": "motivo",
+      "type": "string",
+      "description": "Por que saiu: renúncia para concorrer em 2026, renúncia por outro motivo, morte, cassação pela Justiça Eleitoral, candidatura barrada pela Justiça Eleitoral, cassação pela Câmara Municipal, perda do mandato por condenação na Justiça, afastamento pela Justiça, licença ou motivo não encontrado."
+     },
+     {
+      "name": "pode_voltar",
+      "type": "string",
+      "description": "\"sim\" para licença e afastamento pela Justiça, que podem acabar."
+     },
+     {
+      "name": "saiu_em",
+      "type": "string",
+      "description": "Dia (AAAA-MM-DD) ou mês (AAAA-MM) da saída, segundo a fonte."
+     },
+     {
+      "name": "saiu_ate",
+      "type": "date",
+      "description": "Último dia possível da saída, quando não há data publicada: o prazo da renúncia de quem concorreu em 2026 (04/04/2026) ou a posse de quem assumiu, se veio antes."
+     },
+     {
+      "name": "tomou_posse",
+      "type": "string",
+      "description": "\"não\" para quem venceu e não chegou a assumir."
+     },
+     {
+      "name": "detalhe",
+      "type": "string",
+      "description": "O que mais a fonte diz, como a causa da cassação ou o prazo do afastamento."
+     },
+     {
+      "name": "fonte",
+      "type": "string",
+      "description": "Quem publicou."
+     },
+     {
+      "name": "endereco",
+      "type": "string",
+      "description": "Endereço da matéria, do ato ou dos dados abertos do TSE."
+     },
+     {
+      "name": "fonte_data",
+      "type": "date",
+      "description": "Data da publicação. Vazia quando a prova é o registro de candidatura no TSE."
+     }
+    ],
+    "primaryKey": [
+     "ibge",
+     "saiu"
+    ],
     "missingValues": [
      ""
     ]
