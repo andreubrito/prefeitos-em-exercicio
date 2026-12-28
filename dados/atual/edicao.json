@@ -1,18 +1,18 @@
 {
- "edicao": "2026-12-26",
- "retrato_de": "2026-12-26",
+ "edicao": "2026-12-28",
+ "retrato_de": "2026-12-28",
  "anterior": "2026-12-r3",
  "municipios": 5569,
- "confirmados": 5514,
- "a_confirmar": 55,
+ "confirmados": 5512,
+ "a_confirmar": 57,
  "graus": {
-  "A": 1252,
-  "B": 1699,
-  "C": 2563
+  "A": 1263,
+  "B": 1693,
+  "C": 2556
  },
  "partido_por_prova": {
   "notícia ou ato": 336,
-  "registro do TSE": 5116,
+  "registro do TSE": 5114,
   "eleição": 45,
   "sem sigla": 17
  },
@@ -20,12 +20,12 @@
  "partido_com_aviso_de_mudanca_em_grupo": 94,
  "iguais_ao_diario_oficial": {
   "B": [
-   443,
-   444
+   449,
+   450
   ],
   "C": [
-   674,
-   677
+   679,
+   682
   ]
  },
  "amostra_lida_a_mao": [
@@ -36,7 +36,7 @@
   12,
   0
  ],
- "mudancas": 4,
+ "mudancas": 6,
  "saidas_por_motivo": {
   "renúncia para concorrer em 2026": 66,
   "cassação pela Justiça Eleitoral": 30,
@@ -50,12 +50,12 @@
   "motivo não encontrado": 2
  },
  "sha256": {
-  "mudancas.csv": "5601895f62c90f78e88f7eded92a165f100f5e5ac508ebfb988ac36cce2493f2",
-  "partidos.csv": "7f7048aa3bb1fd6512dfcadbb26b4e4fc0009f5463d408d1bddca9becdb98624",
-  "prefeitos.csv": "94db16aa2a7eba0fec4e3d6de449e276d5b73e52b41c7640721b68635491568a",
-  "prefeitos.parquet": "5b16338e392698f4e601e333f43aa17814c9bd5b944e808f92eac8253620078b",
-  "prefeitos.xlsx": "dd8e2f06d1fd140e5a1ad1c1edb6d163301f9af6f8f0f084fddf0cf54b706120",
+  "mudancas.csv": "677f6c609e9bd8ec2768f4d58382e828f1a0e224477bd4b3db6ced12726608b2",
+  "partidos.csv": "775f123e55a9f34c277fc249c5d5c7736be779b16adb1909245e51cfbb8081cb",
+  "prefeitos.csv": "d87fe7045c1c7a99d05879dd283c5d945d74a5d2d65da99cbb7f233ee46eeedc",
+  "prefeitos.parquet": "dfa8c1d7d5baf16f8c32047a06e6d71a6367d402e27d6e890a1f28f63e173cab",
+  "prefeitos.xlsx": "25b0b33f13216de4e58ae645eb4edbbc1f86e926448b4750388b16e357687e60",
   "saidas.csv": "9938a30f008bc4899fd9be8fc6a2feeabd35cce92bc7b198edba7b3eb53ddbd3",
-  "trocas.csv": "fc5eb9b33ce8879ca44658ba08b999bc7baa1592496810956a2be9f343a0a7fd"
+  "trocas.csv": "798fa5e8c0387777a3792ec1f7ad7a48b4b78f7dc1479ccc09bb5ef01211d713"
  }
 }
