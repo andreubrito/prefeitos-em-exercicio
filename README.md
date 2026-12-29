@@ -4,7 +4,7 @@ Quem está no cargo de prefeito, hoje, em cada um dos 5.569 municípios brasilei
 
 O Tribunal Superior Eleitoral publica quem foi eleito. Os cadastros públicos que trazem o nome do prefeito demoram a registrar renúncias, mortes, cassações e novas eleições, ou não dizem a data da informação. Em 172 cidades, o prefeito já não é quem venceu em outubro de 2024.
 
-**Retrato de 28/12/2026, posterior à edição 2026-12-r3:** 5.512 cidades confirmadas (99,0%) e 57 a confirmar.
+**Retrato de 29/12/2026, posterior à edição 2026-12-r3:** 5.510 cidades confirmadas (98,9%) e 59 a confirmar.
 
 Página com busca por cidade: https://andreubrito.github.io/prefeitos-em-exercicio
 
@@ -55,7 +55,7 @@ O CSV usa vírgula, UTF-8 e datas no formato AAAA-MM-DD. O código do IBGE e o n
 
 ## Fotos
 
-A pasta [`fotos`](fotos) tem 5.512 fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
+A pasta [`fotos`](fotos) tem 5.510 fotos de quem está no cargo, em `fotos/<código do IBGE>.jpg`, com 161 x 225 pontos. São as do registro da última candidatura, publicadas pelo TSE. [`fotos/origem.csv`](fotos/origem.csv) diz de que candidatura veio cada uma. Cidade sem prefeito confirmado não tem foto.
 
 ## Por que o prefeito eleito saiu
 
@@ -101,11 +101,11 @@ A renúncia para concorrer vem do registro de candidaturas do TSE, que não traz
    | Prova | Cidades |
    |---|---|
    | notícia ou ato de filiação | 336 |
-   | registro do TSE: lista de filiados, posto de direção no partido, contribuição de filiado ou candidatura em 2026 | 5.114 |
+   | registro do TSE: lista de filiados, posto de direção no partido, contribuição de filiado ou candidatura em 2026 | 5.112 |
    | só a eleição, e pode ter mudado | 45 |
    | sem sigla | 17 |
 
-   Em 5.466 cidades a prova é posterior à eleição de 2024. Em 157 a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. A coluna `partido_duvida` diz qual é o caso.
+   Em 5.464 cidades a prova é posterior à eleição de 2024. Em 157 a sigla pode ser outra: duas fontes discordam, ou a imprensa contou uma mudança em grupo no estado sem dizer os nomes. A coluna `partido_duvida` diz qual é o caso.
 
 3. **É o retrato de um dia.** Afastamento e cassação se revertem com frequência, e uma troca das últimas semanas pode não aparecer.
 
@@ -115,9 +115,9 @@ Cada nome tem um grau de prova.
 
 | Grau | Prova | Cidades | Igual a quem assinou no diário oficial |
 |---|---|---|---|
-| A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | 1.263 | é a própria prova |
-| B | Dois cadastros públicos ou mais com o mesmo nome | 1.693 | 449 de 450 |
-| C | Um cadastro público só | 2.556 | 679 de 682 |
+| A | Ato assinado no diário oficial, ou notícia ou ato lido, com data | 1.321 | é a própria prova |
+| B | Dois cadastros públicos ou mais com o mesmo nome | 1.662 | 477 de 478 |
+| C | Um cadastro público só | 2.527 | 709 de 712 |
 
 A última coluna refaz a conta sem os diários, só com os cadastros, e compara o nome com o de quem assinou ato oficial.
 
@@ -166,7 +166,7 @@ Use o [formulário de correção](https://github.com/andreubrito/prefeitos-em-ex
 
 ## Citar
 
-> Prefeitos em exercício no Brasil. Retrato de 28/12/2026, posterior à edição 2026-12-r3. André Brito. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.
+> Prefeitos em exercício no Brasil. Retrato de 29/12/2026, posterior à edição 2026-12-r3. André Brito. Disponível em: https://andreubrito.github.io/prefeitos-em-exercicio.
 
 ## Licença e fontes
 
