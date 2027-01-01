@@ -1,18 +1,18 @@
 {
- "edicao": "2026-12-30",
- "retrato_de": "2026-12-30",
+ "edicao": "2027-01-01",
+ "retrato_de": "2027-01-01",
  "anterior": "2026-12-r3",
  "municipios": 5569,
- "confirmados": 5508,
- "a_confirmar": 61,
+ "confirmados": 5502,
+ "a_confirmar": 67,
  "graus": {
-  "A": 1364,
-  "B": 1637,
-  "C": 2507
+  "A": 1397,
+  "B": 1616,
+  "C": 2489
  },
  "partido_por_prova": {
   "notícia ou ato": 335,
-  "registro do TSE": 5111,
+  "registro do TSE": 5105,
   "eleição": 45,
   "sem sigla": 17
  },
@@ -20,12 +20,12 @@
  "partido_com_aviso_de_mudanca_em_grupo": 94,
  "iguais_ao_diario_oficial": {
   "B": [
-   503,
-   504
+   521,
+   522
   ],
   "C": [
-   728,
-   731
+   742,
+   746
   ]
  },
  "amostra_lida_a_mao": [
@@ -36,12 +36,12 @@
   12,
   0
  ],
- "mudancas": 10,
+ "mudancas": 17,
  "saidas_por_motivo": {
-  "renúncia para concorrer em 2026": 66,
+  "renúncia para concorrer em 2026": 64,
   "cassação pela Justiça Eleitoral": 30,
   "candidatura barrada pela Justiça Eleitoral": 22,
-  "morte": 20,
+  "morte": 19,
   "cassação pela Câmara Municipal": 11,
   "afastamento pela Justiça": 9,
   "licença": 5,
@@ -50,12 +50,12 @@
   "motivo não encontrado": 2
  },
  "sha256": {
-  "mudancas.csv": "a9975d9ccba1824d89177a02a39a75206f3d54fbbbdb9cc6890e86ec95ab61fe",
-  "partidos.csv": "dc79cd9f14ecf5f2f8a9afaf1f27eed3dd8ccb4f0435d621d18c0e0fc9b131a5",
-  "prefeitos.csv": "4610c9280f711c80ce35e636fae8c7d8d19aace454bc4ab5c85087fb59471aab",
-  "prefeitos.parquet": "febebe9e110cf4df2683f6c66848d3166d68e83d100478109703a453708c4f3f",
-  "prefeitos.xlsx": "6a1d88306702a55d7a2b2efd06a121b6e34f906021e7133530ecc7b113070b81",
-  "saidas.csv": "9938a30f008bc4899fd9be8fc6a2feeabd35cce92bc7b198edba7b3eb53ddbd3",
-  "trocas.csv": "be1136f20ed1224d06ec0b55162fbb6d7831b358abf190e0d6a0b9f09feff342"
+  "mudancas.csv": "73836a6497fdc3ec962651ada547ca8c08160f110a28b36ee617a7b34e51d5a4",
+  "partidos.csv": "adbc3a6b262ccc87126756f616680674c3482f87fcc0031d6eee2aefdd0cb2bc",
+  "prefeitos.csv": "fa4819b81f1230de6d5f2fbfc9cea325b4b3cca01ba4645693c676bac81ea8de",
+  "prefeitos.parquet": "b51917500c33982ed0164718a3e6946b86a83363455c7de8534a048f6fbdf325",
+  "prefeitos.xlsx": "39daaa4a09b5c35dd54003cd620b2cc20e4a468bc7ca41e87fd63510d1f65519",
+  "saidas.csv": "b33ff4bcd4e6dfc435d530369a5cb8eda407b6d35b51f69b901e083d711dcd08",
+  "trocas.csv": "c67146198d3b5db7f25bbf0826182eb6018b1c3373d7412487dccb30143433fe"
  }
 }
